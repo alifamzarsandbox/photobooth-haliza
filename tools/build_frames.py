@@ -39,8 +39,8 @@ def path(d, color, weight=1):
     return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{weight:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
 
 
-def lettering(x, y, text, face, size, color, tracking=0):
-    return f'<text x="{x}" y="{y}" text-anchor="middle" font-family="{face}" font-size="{size:.2f}" letter-spacing="{tracking}" fill="{color}">{text}</text>'
+def lettering(x, y, text, face, size, color, tracking=0, anchor="middle"):
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{face}" font-size="{size:.2f}" letter-spacing="{tracking}" fill="{color}">{text}</text>'
 
 
 def aperture(x,y,w,h,r):
@@ -106,9 +106,11 @@ def frame_svg(theme, layout):
         for x in (W*.055,W*.815):
             parts.append(woven_border(x,top*.53,W*.13,19*u,bronze))
     if theme == "gading-bunga-raya":
-        for sx,sy,k,angle in [(W*.062,top*.42,top*.009,71),(W*.075,top*.44,top*.006,163),(W*.95,H-foot*.19,foot*.0029,-54),(W*.94,H-foot*.205,foot*.0035,-9)]:
+        # Constrain the upper sprig on the narrow strip so the crest and lettering stay clear.
+        corner_scale = min(top, W*.15) if strip else top
+        for sx,sy,k,angle in [(W*.062,top*.42,corner_scale*.009,71),(W*.075,top*.44,corner_scale*.006,163),(W*.95,H-foot*.19,foot*.0029,-54),(W*.94,H-foot*.205,foot*.0035,-9)]:
             parts.append(sprig(sx,sy,k,angle,bronze))
-        for x,y,size in [(W*.072,top*.39,top*.0073),(W*.134,top*.33,top*.0034),(W*.91,H-foot*.25,foot*.003),(W*.86,H-foot*.12,foot*.0018)]:
+        for x,y,size in [(W*.072,top*.39,corner_scale*.0073),(W*.134,top*.33,corner_scale*.0034),(W*.91,H-foot*.25,foot*.003),(W*.86,H-foot*.12,foot*.0018)]:
             parts.append(blossom(x,y,size,bronze))
     if theme != "gading-bunga-raya":
         size = min(W*.33,top*1.13)
@@ -121,18 +123,21 @@ def frame_svg(theme, layout):
             dx=i*9*u
             parts.append(path(f'M{inset},{H-foot*.30+dx} Q{W*.10},{H-foot*.09+dx} {W*.25},{H-inset-dx}',bronze,1.6*u))
 
-    # The invitation title and the school crest form one compact signature.
+    # Align the three school-name lines to a common edge beside the crest.
     crest = min(top*.62,W*.13)
-    title_size = min(top*.245,W*.054)
-    school_size = min(top*.085,W*.022)
-    block = max(title_size*8.6,school_size*21)
-    emblem_x = c - (block+crest+23*u)/2
-    type_c = emblem_x+crest+23*u+block/2
+    school_size = min(top*.21, W*.047)
+    line_step = school_size*1.12
+    gap = 30*u
+    block = school_size*7.5
+    emblem_x = c - (block+crest+gap)/2
+    text_x = emblem_x+crest+gap
     parts.append(picture("icons/sksj-logo.png",emblem_x,top*.5-crest*.50,crest,crest))
-    separator = emblem_x+crest+11*u
-    parts.append(path(f"M{separator},{top*.30} V{top*.70}",bronze,1.5*u))
-    parts.append(lettering(type_c,top*.51,"SRIKANDI SEJATI","Palatino Linotype",title_size,gold,1.7*u))
-    parts.append(lettering(type_c,top*.67,"Sekolah Kebangsaan Subang Jaya","Palatino Linotype",school_size,ink,.55*u))
+    separator = text_x-gap/2
+    parts.append(path(f"M{separator},{top*.24} V{top*.76}",bronze,1.5*u))
+    middle_baseline = top*.5 + school_size*.34
+    for row, name in enumerate(("SEKOLAH", "KEBANGSAAN", "SUBANG JAYA"), start=-1):
+        parts.append(lettering(text_x, middle_baseline+row*line_step, name,
+                               "Palatino Linotype", school_size, gold, .6*u, anchor="start"))
     for x,y,w,h,r in slots:
         for gap,colour,weight in [(9*u,bronze,2*u),(4*u,gold,3*u)]:
             parts.append(path(aperture(x-gap,y-gap,w+gap*2,h+gap*2,r+gap),colour,weight))
