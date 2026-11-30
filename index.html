@@ -8,7 +8,7 @@
     name="description"
     content="Photobooth Majlis Persaraan Pn. Haliza binti Kamaruzaman di Sekolah Kebangsaan Subang Jaya."
   />
-  <meta name="theme-color" content="#fbefdc" />
+  <meta name="theme-color" content="#060504" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -37,7 +37,7 @@
         <img
           id="heroBackdropImg"
           class="landing-backdrop-img"
-          src="./assets/textures/majlis-gading.webp"
+          src="./assets/textures/songket.webp"
           alt=""
           decoding="async"
         />
@@ -46,18 +46,15 @@
       <div class="landing-frame-border" aria-hidden="true"></div>
 
       <div class="landing-shell">
-        <header class="landing-masthead">
-          <span id="landingMonogram" class="masthead-monogram">SK Subang Jaya</span>
-          <span id="landingVenueTop" class="masthead-meta"></span>
-        </header>
+
 
         <div class="landing-hero">
           <div class="landing-crest-wrap">
             <img
               id="landingCrestImg"
               class="landing-crest-img"
-              src="./assets/icons/sksj-logo.png"
-              alt="Lambang Sekolah Kebangsaan Subang Jaya"
+              src="./assets/ornaments/wax-seal.webp"
+              alt=""
               decoding="async"
             />
           </div>
@@ -66,17 +63,15 @@
             Selaut Kasih,<br /><em>Selangit Kenangan</em>
           </h1>
 
-          <div class="editorial-divider" aria-hidden="true">
-            <span class="editorial-diamond"></span>
-          </div>
+          <p class="hero-dedication">Srikandi Sejati</p>
+          <img class="editorial-divider" src="./assets/ornaments/scroll-flourish.webp" alt="" />
 
           <div class="landing-details">
             <p id="landingOrg" class="landing-org">Pn. Haliza binti Kamaruzaman</p>
-            <p id="landingDateVenue" class="landing-date-venue"></p>
-            <p id="landingTimeDress" class="landing-time-dress"></p>
+            <p id="landingDateVenue" class="landing-date-venue">Jumaat, 4 Disember 2026 · 2.30 petang</p>
           </div>
 
-          <p id="landingTagline" class="landing-tagline"></p>
+
           <p id="landingWarmSubline" class="landing-warm-subline"></p>
 
           <div class="landing-actions">
@@ -88,15 +83,19 @@
               Strip 3 Foto
             </button>
 
-            <label class="landing-gallery-link" for="landingUploadInput" role="button" tabindex="0">
+            <label class="landing-gallery-link">
               <span>Pilih dari Galeri</span>
-              <input id="landingUploadInput" type="file" accept="image/*" hidden />
+              <input id="landingUploadInput" type="file" accept="image/*" class="sr-only" />
             </label>
           </div>
         </div>
 
         <footer class="landing-footer">
-          <p id="landingFooterCredit" class="landing-footer-credit">Sekolah Kebangsaan Subang Jaya</p>
+        <div class="landing-masthead">
+          <span id="landingMonogram" class="masthead-monogram">Photobooth</span>
+          <span id="landingVenueTop" class="masthead-meta">SK Subang Jaya</span>
+        </div>
+          <p id="landingFooterCredit" class="landing-footer-credit">37 Tahun Jasa &amp; Bakti · 1989–2026</p>
 
           <div class="pwa-banner">
             <button id="installPwaBtn" type="button" class="btn btn-ghost hidden">

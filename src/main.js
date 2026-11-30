@@ -1,3 +1,5 @@
+import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/cinzel/latin-500.css';
 // Locally bundled Latin-subset editorial & interface typography (zero external CDN requests)
 import '@fontsource/cormorant-garamond/latin-300.css';
 import '@fontsource/cormorant-garamond/latin-300-italic.css';

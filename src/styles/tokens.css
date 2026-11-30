@@ -5,23 +5,23 @@
 
 :root {
   /* Core Palette */
-  --bg-obsidian: #101110;
-  --bg-charcoal: #1C1D1B;
-  --bg-surface: #161715;
-  --bg-elevated: #222320;
+  --bg-obsidian: #060504;
+  --bg-charcoal: #201910;
+  --bg-surface: #120f0b;
+  --bg-elevated: #251e13;
 
   /* Brand & Accent */
-  --gold: #D9BD8C;
-  --gold-bright: #E8CFA2;
-  --gold-dim: rgba(217, 189, 140, 0.55);
-  --gold-hairline: rgba(217, 189, 140, 0.24);
-  --gold-hairline-strong: rgba(217, 189, 140, 0.45);
-  --gold-tint: rgba(217, 189, 140, 0.08);
+  --gold: #cfa857;
+  --gold-bright: #ecd598;
+  --gold-dim: rgba(207, 168, 87, 0.55);
+  --gold-hairline: rgba(207, 168, 87, 0.24);
+  --gold-hairline-strong: rgba(207, 168, 87, 0.45);
+  --gold-tint: rgba(207, 168, 87, 0.08);
 
   /* Typography Ink */
-  --ivory: #F4E8D3;
-  --ivory-soft: #EFE5D5;
-  --stone: #A39B8D;
+  --ivory: #f0ebe1;
+  --ivory-soft: #e3dacf;
+  --stone: #c5b9a3;
   --stone-dim: rgba(163, 155, 141, 0.65);
 
   /* Extended Gala Collection Accents */
@@ -31,10 +31,12 @@
 
   /* Feedback */
   --status-ok: #7FB695;
-  --status-warn: #D9BD8C;
+  --status-warn: #cfa857;
   --status-err: #C97676;
 
   /* Font Families */
+  --font-script: 'Great Vibes', 'Monotype Corsiva', cursive;
+  --font-display: 'Cinzel', Georgia, serif;
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 

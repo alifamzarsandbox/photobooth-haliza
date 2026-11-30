@@ -1,127 +1,182 @@
-"""Build the nine transparent overlays and event stationery from the approved sample."""
+"""Export editable ArtCraft VectorCraft masters and matching transparent web frames."""
+import base64
+import json
+import os
+import subprocess
+from functools import cache
+from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
+from tempfile import TemporaryDirectory
+
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT / "public/assets"
-SOURCE = Image.open(ROOT / "samplehaliza.png").convert("RGB")
-CREST = Image.open(ART / "icons/sksj-logo.png").convert("RGBA")
-FONTS = Path("C:/Windows/Fonts")
-RESAMPLE = Image.Resampling.LANCZOS
+ASSETS = ROOT / "public/assets"
+MASTERS = ROOT / "artcraft"
+CLI = Path(os.getenv("ProgramFiles", "C:/Program Files")) / "ArtCraft/VectorCraft/vectorcraft-cli.exe"
+LAYOUTS = json.loads((ROOT / "src/frames/geometry.json").read_text())
 THEMES = {
-    "hitam-songket": ("#19150e", "#ffe09a", (435, 22, 568, 139), "tr"),
-    "gading-bunga-raya": ("#fff0d9", "#731d2a", (948, 745, 1069, 909), "br"),
-    "marun-floral": ("#510c21", "#ffe4a4", (1477, 22, 1555, 136), "tr"),
-}
-LAYOUTS = {
-    "portrait": (1080, 1350, [(66, 192, 948, 798, 26)]),
-    "group": (1800, 1200, [(76, 154, 1648, 776, 24)]),
-    "strip": (760, 2240, [(58, y, 644, 428, 24) for y in (274, 740, 1206)]),
+    "hitam-songket": ("#19150e", "#060504", "#f4e9cd", "#e0c078", "#896831"),
+    "gading-bunga-raya": ("#fff8e6", "#e5cfaa", "#452b29", "#654026", "#ad8250"),
+    "marun-floral": ("#591a31", "#270a19", "#ffecd7", "#f0cb87", "#a3664a"),
 }
 
-def font(name, size):
-    return ImageFont.truetype(str(FONTS / name), max(10, round(size)))
 
-def motif(theme, width):
-    _, _, box, corner = THEMES[theme]
-    piece = SOURCE.crop(box).convert("RGBA")
-    if corner == "br":
-        piece = ImageOps.flip(piece)
-    a, b = piece.size
-    mask = Image.new("L", (a, b))
-    for y in range(b):
-        for x in range(a):
-            # Fade the inner diagonal into the paper or woven-colour ground.
-            mask.putpixel((x, y), int(255 * max(0, min(1, (x/a - y/b + .27) * 4, x / (a * .16), (b-1-y) / (b * .16)))))
-    piece.putalpha(mask.filter(ImageFilter.GaussianBlur(1)))
-    return piece.resize((width, round(width*b/a)), RESAMPLE)
+@cache
+def embedded(file):
+    im = Image.open(ASSETS / file).convert("RGBA")
+    im.thumbnail((520, 520), Image.Resampling.LANCZOS)
+    out = BytesIO()
+    im.save(out, "PNG")
+    return base64.b64encode(out.getvalue()).decode("ascii")
 
-def paste_corners(canvas, theme, width):
-    ornament = motif(theme, width)
-    canvas.alpha_composite(ornament, (canvas.width-width, 0))
-    canvas.alpha_composite(ornament.rotate(180), (0, canvas.height-ornament.height))
 
-def label(draw, xy, words, face, size, color, maxwidth):
-    style = font(face, size)
-    length = draw.textlength(words, font=style)
-    if length > maxwidth:
-        style = font(face, size * maxwidth / length)
-    draw.text(xy, words, font=style, fill=color, anchor="mm")
+def picture(file, x, y, w, h):
+    return f'<image x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" xlink:href="data:image/png;base64,{embedded(file)}"/>'
 
-def build_frame(theme, layout):
-    W, H, slots = LAYOUTS[layout]
-    bg, ink, _, _ = THEMES[theme]
-    im = Image.new("RGBA", (W,H), bg)
-    paste_corners(im, theme, round(min(W,H)*.22))
-    d = ImageDraw.Draw(im)
-    for inset, col, stroke in [(4, "#bc8335", 6), (13,"#d9aa60",2)]:
-        d.rounded_rectangle((inset,inset,W-inset-1,H-inset-1), radius=22, outline=col, width=stroke)
+
+def path(d, color, weight=1):
+    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{weight:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def lettering(x, y, text, face, size, color, tracking=0):
+    return f'<text x="{x}" y="{y}" text-anchor="middle" font-family="{face}" font-size="{size:.2f}" letter-spacing="{tracking}" fill="{color}">{text}</text>'
+
+
+def aperture(x,y,w,h,r):
+    return f'M{x+r},{y} h{w-2*r} q{r},0 {r},{r} v{h-2*r} q0,{r} {-r},{r} h{-w+2*r} q{-r},0 {-r},{-r} v{-h+2*r} q0,{-r} {r},{-r} Z'
+
+
+def blossom(x, y, scale, stroke):
+    # A five-petalled hibiscus, hand-drawn veins and a curved staminal column.
+    petals = []
+    for angle in range(0,360,72):
+        outline = path('M0 0 C-12 -11 -33 -17 -35 -37 C-36 -51 -26 -62 -15 -55 C-7 -69 7 -63 14 -53 C28 -56 33 -42 26 -31 C22 -20 8 -12 0 0 Z',stroke,1.6)
+        veins = ''.join(path(d,stroke,.85) for d in ['M0 0 Q-16 -24 -22 -44','M0 0 Q-4 -21 -8 -47','M0 0 Q8 -26 15 -41'])
+        petals.append(f'<g transform="rotate({angle})">{outline}{veins}</g>')
+    stamen = path('M0 1 Q17 -8 39 -43',stroke,2)
+    pollen = ''.join(f'<circle cx="{a}" cy="{b}" r="2.1" fill="{stroke}"/>' for a,b in [(35,-44),(39,-48),(44,-47),(43,-42),(40,-39)])
+    return f'<g transform="translate({x},{y}) scale({scale})">{"".join(petals)}{stamen}{pollen}</g>'
+
+
+def sprig(x, y, scale, angle, stroke):
+    stem = path("M0 0 C8 -29 18 -84 55 -126",stroke,1.8)
+    leaves = []
+    for px,py,side in [(6,-20,-1),(12,-40,1),(18,-58,-1),(28,-80,1),(39,-103,-1)]:
+        veins = path("M0 0 Q14 -8 25 -31 M0 0 Q4 -24 25 -31 Q25 -11 0 0",stroke,1.3)
+        leaves.append(f'<g transform="translate({px} {py}) scale({side} 1)">{veins}</g>')
+    return f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">{stem}{"".join(leaves)}</g>'
+
+
+def woven_border(x,y,w,step,ink):
+    pieces = []
+    for i in range(int(w/step)):
+        px = x+i*step
+        a = step*.46
+        pieces.append(path(f'M{px},{y} l{a},{-a} {a},{a} {-a},{a} Z',ink,1.3))
+        pieces.append(path(f'M{px+a*.55},{y} l{a*.45},{-a*.45} {a*.45},{a*.45} {-a*.45},{a*.45} Z',ink,1.4))
+    return ''.join(pieces)
+
+
+def frame_svg(theme, layout):
+    W,H,slots = LAYOUTS[layout]
+    light,dark,ink,gold,bronze = THEMES[theme]
+    c = W/2
+    u = min(W,H)/1080
     top = slots[0][1]
-    crest_h = min(round(top*.68), 165)
-    crest = CREST.copy()
-    crest.thumbnail((crest_h,crest_h), RESAMPLE)
-    face = font("georgiab.ttf", min(top*.15,W*.04))
-    lines = ["SEKOLAH KEBANGSAAN", "SUBANG JAYA"]
-    text_w = max(d.textlength(s, font=face) for s in lines)
-    x = round((W-crest.width-text_w-42)/2)
-    im.alpha_composite(crest, (x,(top-crest.height)//2))
-    left = x + crest.width + 42
-    d.line((left-21,top*.28,left-21,top*.72),fill="#c39a55",width=2)
-    for s, pos in zip(lines,(.40,.61)):
-        d.text((left,top*pos),s,font=face,fill=ink,anchor="lm")
-    for x,y,w,h,r in slots:
-        for delta, color in [(9,"#a76b28"),(6,"#ffe8ae"),(3,"#b48243"),(0,(0,0,0,0))]:
-            d.rounded_rectangle((x-delta,y-delta,x+w-1+delta,y+h-1+delta),radius=r+delta,fill=color)
-    start = slots[-1][1] + slots[-1][3]
-    space = H-start
-    label(d,(W/2,start+.15*space),"M A J L I S   P E R S A R A A N","georgiab.ttf",min(W*.025,space*.078),ink,W*.8)
-    for line, pos in [("Selaut Kasih,",.34),("Selangit Kenangan",.51)]:
-        label(d,(W/2,start+pos*space),line,"georgiai.ttf",min(W*.080,space*.174),ink,W*.83)
-    rule_y = round(start + space * .636)
-    mid = W // 2
-    radius = max(3, round(min(W, H) * .005))
-    for direction in (-1, 1):
-        d.line((mid + direction * radius*3, rule_y, mid + direction * W*.14, rule_y), fill="#bf954f", width=2)
-    d.polygon([(mid, rule_y-radius), (mid+radius, rule_y), (mid, rule_y+radius), (mid-radius, rule_y)], fill="#bf954f")
-    y = start + space*.755
-    ph = min(space*.155,W*.076)
-    name = "Pn. Haliza binti Kamaruzaman"
-    style = font("georgiab.ttf",ph*.55)
-    pw = d.textlength(name,font=style) + ph*1.1
-    d.rounded_rectangle((W/2-pw/2,y-ph/2,W/2+pw/2,y+ph/2),radius=ph/2,fill="#f2ca80",outline="#a66c2e",width=2)
-    d.text((W/2,y),name,font=style,fill="#381c18",anchor="mm")
-    im.save(ART / f"frames/{theme}-{layout}.webp",quality=94,method=6)
+    bottom = slots[-1][1]+slots[-1][3]
+    foot = H-bottom
+    strip = layout == "strip"
+    group = layout == "group"
+    cuts = ' '.join(aperture(*s) for s in slots)
+    ground_path = f'M0 0 H{W} V{H} H0 Z '+cuts
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+             f'<defs><linearGradient id="silk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{dark}"/><stop offset=".43" stop-color="{light}"/><stop offset="1" stop-color="{dark}"/></linearGradient></defs>',
+             f'<path id="matte" d="{ground_path}" fill-rule="evenodd" fill="url(#silk)"/>']
+    # Architectural outer rule echoes the shallow gold arch in the invitation.
+    inset = 19*u
+    arch = min(top*.62, W*.1)
+    parts.append(path(f'M{inset},{H-inset} V{inset+arch} Q{inset},{inset} {inset+arch},{inset} H{W-inset-arch} Q{W-inset},{inset} {W-inset},{inset+arch} V{H-inset} Z',bronze,2*u))
+    if theme == "hitam-songket":
+        parts.append(woven_border(W*.08,H-34*u,W*.84,22*u,bronze))
+        # A narrow, continuous woven selvedge at the edges of the photo apertures.
+        for edge in (27*u, W-27*u):
+            band = woven_border(0,0,bottom-top,23*u,bronze)
+            parts.append(f'<g transform="translate({edge} {top}) rotate(90)">{band}</g>')
+        for x in (W*.055,W*.815):
+            parts.append(woven_border(x,top*.53,W*.13,19*u,bronze))
+    if theme == "gading-bunga-raya":
+        for sx,sy,k,angle in [(W*.062,top*.42,top*.009,71),(W*.075,top*.44,top*.006,163),(W*.95,H-foot*.19,foot*.0029,-54),(W*.94,H-foot*.205,foot*.0035,-9)]:
+            parts.append(sprig(sx,sy,k,angle,bronze))
+        for x,y,size in [(W*.072,top*.39,top*.0073),(W*.134,top*.33,top*.0034),(W*.91,H-foot*.25,foot*.003),(W*.86,H-foot*.12,foot*.0018)]:
+            parts.append(blossom(x,y,size,bronze))
+    if theme != "gading-bunga-raya":
+        size = min(W*.33,top*1.13)
+        parts.append(picture("ornaments/rose-tl.webp",0,0,size,size))
+        size = min(W*.34,foot*.80)
+        parts.append(picture("ornaments/rose-br.webp",W-size,H-size,size,size))
+    if theme == "marun-floral":
+        parts.append(picture("ornaments/butterfly.webp",W*.80,top*.15,top*.42,top*.40))
+        for i in range(3):
+            dx=i*9*u
+            parts.append(path(f'M{inset},{H-foot*.30+dx} Q{W*.10},{H-foot*.09+dx} {W*.25},{H-inset-dx}',bronze,1.6*u))
 
-def stationery(size):
-    im = Image.new("RGBA", size, "#fbefdc")
-    paste_corners(im,"gading-bunga-raya",round(min(size)*.26))
-    return im
+    # The invitation title and the school crest form one compact signature.
+    crest = min(top*.62,W*.13)
+    title_size = min(top*.245,W*.054)
+    school_size = min(top*.085,W*.022)
+    block = max(title_size*8.6,school_size*21)
+    emblem_x = c - (block+crest+23*u)/2
+    type_c = emblem_x+crest+23*u+block/2
+    parts.append(picture("icons/sksj-logo.png",emblem_x,top*.5-crest*.50,crest,crest))
+    separator = emblem_x+crest+11*u
+    parts.append(path(f"M{separator},{top*.30} V{top*.70}",bronze,1.5*u))
+    parts.append(lettering(type_c,top*.51,"SRIKANDI SEJATI","Palatino Linotype",title_size,gold,1.7*u))
+    parts.append(lettering(type_c,top*.67,"Sekolah Kebangsaan Subang Jaya","Palatino Linotype",school_size,ink,.55*u))
+    for x,y,w,h,r in slots:
+        for gap,colour,weight in [(9*u,bronze,2*u),(4*u,gold,3*u)]:
+            parts.append(path(aperture(x-gap,y-gap,w+gap*2,h+gap*2,r+gap),colour,weight))
+
+    # Separate editions for a short landscape caption and the taller strip.
+    parts.append(lettering(c,bottom+foot*.16,"MAJLIS PERSARAAN","Palatino Linotype",min(foot*.081,W*.029),gold,3*u))
+    if group:
+        parts.append(lettering(c,bottom+foot*.48,"Selaut Kasih, Selangit Kenangan","Monotype Corsiva",foot*.30,ink))
+    else:
+        parts.append(lettering(c,bottom+foot*.38,"Selaut Kasih,","Monotype Corsiva",min(foot*.246,W*.114),ink))
+        parts.append(lettering(c,bottom+foot*.575,"Selangit Kenangan","Monotype Corsiva",min(foot*.246,W*.114),ink))
+    rule_y = bottom+foot*(.55 if group else .635)
+    parts.append(picture("ornaments/scroll-flourish.webp",c-W*.16,rule_y-foot*.045,W*.32,foot*.09))
+    parts.append(lettering(c,bottom+foot*(.77 if group else .77),"Pn. Haliza binti Kamaruzaman","Palatino Linotype",min(foot*.139,W*.046),ink))
+    parts.append(lettering(c,bottom+foot*.88,"4 DISEMBER 2026","Palatino Linotype",min(foot*.07,W*.025),gold,2.5*u))
+    parts.append('</svg>')
+    return '\n'.join(parts)
+
+
+def convert(source, destination, *flags):
+    cmd = [str(CLI),"convert",str(source),str(destination),*flags]
+    subprocess.run(cmd, check=True, capture_output=True)
+
 
 def main():
-    for theme in THEMES:
-        for layout in LAYOUTS:
-            build_frame(theme,layout)
-    stationery((1300,1000)).convert("RGB").save(ART/"textures/majlis-gading.webp",quality=94)
-    card = stationery((1200,630))
-    d = ImageDraw.Draw(card)
-    crest = CREST.copy()
-    crest.thumbnail((96,96),RESAMPLE)
-    card.alpha_composite(crest,((1200-crest.width)//2,38))
-    for words, y, size, face in [
-        ("M A J L I S   P E R S A R A A N",172,24,"georgiab.ttf"),
-        ("Selaut Kasih,",263,85,"georgiai.ttf"),
-        ("Selangit Kenangan",354,85,"georgiai.ttf"),
-        ("Pn. Haliza binti Kamaruzaman",468,42,"georgiab.ttf"),
-        ("Sekolah Kebangsaan Subang Jaya",549,24,"georgia.ttf"),
-    ]:
-        label(d,(600,y),words,face,size,"#69182e",1090)
-    card.convert("RGB").save(ART/"icons/og-card.jpg",quality=94)
-    for filename, size in [("icon-192",192),("icon-512",512),("icon-maskable-512",512),("apple-touch-icon",180),("favicon-32",32)]:
-        icon = Image.new("RGBA",(size,size),"#fbefdc")
-        emblem = CREST.copy()
-        emblem.thumbnail((int(size*.7),int(size*.7)),RESAMPLE)
-        icon.alpha_composite(emblem,((size-emblem.width)//2,(size-emblem.height)//2))
-        icon.save(ART/f"icons/{filename}.png")
+    MASTERS.mkdir(exist_ok=True)
+    with TemporaryDirectory() as tmp:
+        for theme in THEMES:
+            for layout,(width,height,slots) in LAYOUTS.items():
+                key = f"{theme}-{layout}"
+                source = Path(tmp)/f"{key}.svg"
+                source.write_text(frame_svg(theme,layout),encoding="utf-8")
+                master = MASTERS/f"{key}.vectorcraft"
+                convert(source,master)
+                raster = Path(tmp)/f"{key}.png"
+                convert(master,raster,"--scale","1")
+                im = Image.open(raster).convert("RGBA")
+                assert im.size == (width,height), (key, im.size)
+                # Keep the live video and exported photo edges exactly on the shared geometry.
+                draw = ImageDraw.Draw(im)
+                for x,y,w,h,r in slots:
+                    draw.rounded_rectangle((x,y,x+w-1,y+h-1),radius=r,fill=(0,0,0,0))
+                im.save(ASSETS/f"frames/{key}.webp",quality=95,method=5)
+                print(f"{key} exported from {master.name}",flush=True)
 
 if __name__ == "__main__":
     main()

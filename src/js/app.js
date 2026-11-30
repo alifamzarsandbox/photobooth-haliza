@@ -44,8 +44,6 @@ export function initPhotoboothApp() {
     landingHeadline: $('landingHeadline'),
     landingOrg: $('landingOrg'),
     landingDateVenue: $('landingDateVenue'),
-    landingTimeDress: $('landingTimeDress'),
-    landingTagline: $('landingTagline'),
     landingWarmSubline: $('landingWarmSubline'),
     landingFooterCredit: $('landingFooterCredit'),
     enterBoothBtn: $('enterBoothBtn'),
@@ -116,7 +114,7 @@ export function initPhotoboothApp() {
   const state = {
     screen: 'landing',
     mode: 'single', // 'single' | 'strip'
-    collectionId: CONFIG.photobooth.defaultFrame || 'gading-bunga-raya',
+    collectionId: CONFIG.photobooth.defaultFrame || 'hitam-songket',
     layoutId: CONFIG.photobooth.defaultLayout || 'portrait-4-5',
     lastSingleLayoutId: CONFIG.photobooth.defaultLayout || 'portrait-4-5',
 
@@ -179,9 +177,7 @@ export function initPhotoboothApp() {
       els.landingHeadline.textContent = ev.headline;
     }
     els.landingOrg.textContent = ev.tagline;
-    els.landingDateVenue.textContent = `${[ev.date, ev.venue].filter(Boolean).join(' · ')}`;
-    els.landingTimeDress.textContent = ev.time;
-    els.landingTagline.textContent = '';
+    els.landingDateVenue.textContent = `${[ev.fullDate || ev.date, ev.time].filter(Boolean).join(' · ')}`;
     els.landingWarmSubline.textContent = ev.warmSubline || '';
     els.previewKeepsakeNote.textContent = ev.keepsakeNote || 'Kenangan bersama Pn. Haliza binti Kamaruzaman.';
     if (ev.footerCredit) {

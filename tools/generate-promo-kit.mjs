@@ -65,28 +65,34 @@ async function run() {
   const serif300i = fontDataUri('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-italic.woff2');
   const sans400 = fontDataUri('@fontsource/inter/files/inter-latin-400-normal.woff2');
   const sans500 = fontDataUri('@fontsource/inter/files/inter-latin-500-normal.woff2');
-  const heroBg = imageDataUri('public/assets/textures/majlis-gading.webp', 'image/webp');
+  const ornaments = Object.fromEntries(['rose-tl', 'rose-br', 'wax-seal'].map(name => [
+    name, imageDataUri(`public/assets/ornaments/${name}.webp`, 'image/webp'),
+  ]));
+  const scriptFont = fontDataUri('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2');
 
-  const buildPromoHtml = (W, H, isA4) => `<!doctype html><html><head><style>
+  const buildPromoHtml = (W, H, isA4) => `<!doctype html><html lang="ms"><head><style>
+    @font-face { font-family: 'Great Vibes'; src: url('${scriptFont}') format('woff2'); }
     @font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: normal; src: url('${serif300}') format('woff2'); }
     @font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: italic; src: url('${serif300i}') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; src: url('${sans400}') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; src: url('${sans500}') format('woff2'); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    body {
       width: ${W}px; height: ${H}px; overflow: hidden;
-      background: #540e25; color: #fff2d9; position: relative;
+      background: #090806; color: #fff2d9; position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: ${Math.round(H * 0.068)}px ${Math.round(W * 0.08)}px ${Math.round(H * 0.064)}px;
       text-align: center;
     }
-    .bg { position: absolute; inset: 0; background: url('${heroBg}') center/cover no-repeat; opacity: 0.15; }
-    .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(82,14,36,0.76) 0%, rgba(60,9,26,0.93) 72%, #390b1e 100%); }
-    .frame { position: absolute; inset: ${Math.round(W * 0.032)}px; border: ${isA4 ? 3 : 1.5}px solid rgba(217,189,140,0.42); }
+    .bg,.veil { position: absolute; width: 36%; aspect-ratio: 1; background-size: contain; background-repeat: no-repeat; z-index: 1; }
+    .bg { top: 0; left: 0; background-image: url('${ornaments['rose-tl']}'); }
+    .veil { bottom: 0; right: 0; background-image: url('${ornaments['rose-br']}'); }
+    .frame { position: absolute; inset: 3.2%; border: 2px solid #987538; border-radius: 48% 48% 1% 1% / 26% 26% 1% 1%; }
+    .seal { width: ${Math.round(W*.112)}px; height: auto; margin-bottom: ${Math.round(W*.016)}px; }
     .z { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; }
     .eyebrow { font-family: 'Inter', sans-serif; font-size: ${Math.round(W * 0.018)}px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: #D9BD8C; }
-    h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: ${Math.round(W * 0.104)}px; line-height: 0.96; margin: ${Math.round(H * 0.015)}px 0 ${Math.round(H * 0.012)}px; }
-    h1 em { font-style: italic; color: #E8CFA2; }
+    h1 { font-family: 'Great Vibes', cursive; color: #ecd598; font-weight: 400; font-size: ${Math.round(W * 0.104)}px; line-height: 0.96; margin: ${Math.round(H * 0.015)}px 0 ${Math.round(H * 0.012)}px; }
+    h1 em { font-style: normal; color: #E8CFA2; }
     .sub { font-family: 'Inter', sans-serif; font-size: ${Math.round(W * 0.02)}px; letter-spacing: 0.24em; text-transform: uppercase; color: #EFE5D5; margin-top: ${Math.round(H * 0.008)}px; }
     .quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: ${Math.round(W * 0.036)}px; color: #D9BD8C; margin-top: ${Math.round(H * 0.01)}px; }
     .qr-box {
@@ -101,7 +107,7 @@ async function run() {
   </style></head><body>
     <div class="bg"></div><div class="veil"></div><div class="frame"></div>
     <div class="z">
-      <div class="eyebrow">SK Subang Jaya &nbsp;·&nbsp; Majlis Persaraan</div>
+      <img class="seal" src="${ornaments['wax-seal']}" alt=""><div class="eyebrow">SK Subang Jaya &nbsp;·&nbsp; Majlis Persaraan</div>
       <h1>Selaut Kasih,<br><em>Selangit Kenangan</em></h1>
       <div class="sub">Pn. Haliza binti Kamaruzaman</div>
 
@@ -111,13 +117,27 @@ async function run() {
       <div class="scan-cta">Imbas untuk bergambar</div>
     </div>
     <div class="z">
-      <div class="venue">Sekolah Kebangsaan Subang Jaya</div>
+      <div class="venue">Jumaat, 4 Disember 2026 &nbsp;·&nbsp; 2.30 petang</div>
       <div class="url">${targetUrl}</div>
     </div>
   </body></html>`;
 
   const browser = await chromium.launch({ executablePath: CHROME_PATH, headless: true });
   try {
+    const social = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+    await social.setContent(buildPromoHtml(1200, 630, false), { waitUntil: 'networkidle' });
+    await social.addStyleTag({ content: `
+      body { justify-content: center; padding: 20px; }
+      .z:has(.qr-box), .url { display: none; }
+      .bg,.veil { width: 26%; }
+      h1 { font-size: 86px; line-height: 1; }
+      .seal { width: 84px; margin-bottom: 14px; }
+      .sub { font-size: 22px; } .venue { margin-top: 20px; }
+    ` });
+    await social.evaluate(() => document.fonts.ready);
+    await social.screenshot({ path: path.join(ROOT, 'public/assets/icons/og-card.jpg'), quality: 92 });
+    await social.close();
+
     // 3. WhatsApp-Friendly Digital Promotional Card (1080 x 1350)
     const waPage = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
     await waPage.setContent(buildPromoHtml(1080, 1350, false), { waitUntil: 'networkidle' });

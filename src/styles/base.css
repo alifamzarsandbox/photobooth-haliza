@@ -191,7 +191,7 @@ video {
 }
 
 .btn-outline {
-  background-color: rgba(16, 17, 16, 0.52);
+  background-color: rgba(12, 10, 7, 0.52);
   color: var(--ivory);
   border: 1px solid var(--gold-hairline-strong);
 }
@@ -223,7 +223,7 @@ video {
   height: 40px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--gold-hairline);
-  background: rgba(16, 17, 16, 0.56);
+  background: rgba(12, 10, 7, 0.56);
   color: var(--ivory);
   transition:
     border-color var(--dur-fast) var(--ease-smooth),
@@ -234,12 +234,12 @@ video {
 .icon-btn:hover:not(:disabled) {
   border-color: var(--gold);
   color: var(--gold);
-  background: rgba(217, 189, 140, 0.08);
+  background: rgba(207, 168, 87, 0.08);
 }
 
 .icon-btn.active {
   border-color: var(--gold);
-  background: rgba(217, 189, 140, 0.14);
+  background: rgba(207, 168, 87, 0.14);
   color: var(--gold);
 }
 
@@ -309,7 +309,7 @@ input[type='range'].editorial-range::-moz-range-thumb {
   z-index: 900;
   max-width: min(90vw, 420px);
   padding: 0.72rem 1.25rem;
-  background: rgba(22, 23, 21, 0.96);
+  background: rgba(20, 16, 10, 0.96);
   border: 1px solid var(--gold-hairline-strong);
   border-radius: var(--radius-xs);
   color: var(--ivory);

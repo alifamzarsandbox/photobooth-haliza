@@ -16,8 +16,8 @@
   align-items: center;
   padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px
     calc(14px + var(--safe-left));
-  border-bottom: 1px solid rgba(217, 189, 140, 0.14);
-  background: rgba(16, 17, 16, 0.96);
+  border-bottom: 1px solid rgba(207, 168, 87, 0.14);
+  background: rgba(12, 10, 7, 0.96);
   flex-shrink: 0;
 }
 
@@ -35,7 +35,7 @@
 
 .preview-topbar-title strong {
   display: block;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.2rem;
   font-weight: 400;
   color: var(--ivory);
@@ -61,6 +61,7 @@
 
 /* Gallery Canvas Area */
 .preview-stage-col {
+  background: radial-gradient(ellipse, #211b10 0%, #080705 72%);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -91,7 +92,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  box-shadow: var(--shadow-editorial), 0 0 0 1px rgba(217, 189, 140, 0.2);
+  box-shadow: var(--shadow-editorial), 0 0 0 1px rgba(207, 168, 87, 0.2);
 }
 
 .preview-keepsake-note {
@@ -184,7 +185,7 @@
 .preview-slot-btn:hover {
   border-color: var(--gold);
   color: var(--gold-bright);
-  background: rgba(217, 189, 140, 0.1);
+  background: rgba(207, 168, 87, 0.1);
 }
 
 /* Two Large Primary Action Buttons */
@@ -208,7 +209,7 @@
 .memories-card {
   border: 1px solid var(--gold-hairline);
   border-radius: var(--radius-xs);
-  background: linear-gradient(180deg, rgba(28, 29, 27, 0.74) 0%, rgba(16, 17, 16, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(32, 25, 16, 0.74) 0%, rgba(12, 10, 7, 0.94) 100%);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -263,7 +264,7 @@
 .upload-progress-track {
   width: 100%;
   height: 3px;
-  background: rgba(217, 189, 140, 0.16);
+  background: rgba(207, 168, 87, 0.16);
   overflow: hidden;
 }
 
@@ -305,7 +306,7 @@
 
 .preview-footer-credit {
   padding-top: 0.65rem;
-  border-top: 1px solid rgba(217, 189, 140, 0.12);
+  border-top: 1px solid rgba(207, 168, 87, 0.12);
   text-align: center;
 }
 
@@ -324,10 +325,11 @@
   }
 
   .preview-stage-col {
+  background: radial-gradient(ellipse, #211b10 0%, #080705 72%);
     flex: 1.15;
     min-height: 0;
     padding: 28px;
-    border-right: 1px solid rgba(217, 189, 140, 0.12);
+    border-right: 1px solid rgba(207, 168, 87, 0.12);
   }
 
   .preview-canvas-wrap,

@@ -9,19 +9,19 @@ window.EVENT_CONFIG = {
   event: {
     name: 'Majlis Persaraan Pn. Haliza',
     shortName: 'Persaraan Pn. Haliza',
-    monogram: 'SK Subang Jaya',
+    monogram: 'Photobooth',
     organisation: 'Sekolah Kebangsaan Subang Jaya',
     galaLabel: 'Majlis Persaraan',
     headline: 'Selaut Kasih, Selangit Kenangan',
     tagline: 'Pn. Haliza binti Kamaruzaman',
     warmSubline: '',
     keepsakeNote: 'Kenangan bersama Pn. Haliza binti Kamaruzaman.',
-    date: '',
-    fullDate: '',
-    time: '',
-    venue: '',
-    dressCode: '',
-    footerCredit: 'Sekolah Kebangsaan Subang Jaya',
+    date: '4 Disember 2026',
+    fullDate: 'Jumaat, 4 Disember 2026',
+    time: '2.30 petang',
+    venue: 'SK Subang Jaya',
+    dressCode: 'Melayu Klasik',
+    footerCredit: '37 Tahun Jasa & Bakti · 1989–2026',
     filePrefix: 'Persaraan-Pn-Haliza',
   },
 
@@ -30,7 +30,7 @@ window.EVENT_CONFIG = {
     availableFrames: ['hitam-songket', 'gading-bunga-raya', 'marun-floral'],
     // Three effortless formats: Potret, Group (Landscape), and Strip 3 Foto
     availableLayouts: ['portrait-4-5', 'landscape-3-2', 'photostrip-3'],
-    defaultFrame: 'gading-bunga-raya',
+    defaultFrame: 'hitam-songket',
     defaultLayout: 'portrait-4-5',
     defaultCountdown: 3,
     photostripGapSeconds: 3,
@@ -54,7 +54,7 @@ window.EVENT_CONFIG = {
   },
 
   branding: {
-    heroBackdropUrl: './assets/textures/majlis-gading.webp',
+    heroBackdropUrl: './assets/textures/songket.webp',
     paperTextureUrl: './assets/textures/paper-ivory-texture.webp',
   },
 };

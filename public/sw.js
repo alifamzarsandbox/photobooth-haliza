@@ -1,6 +1,6 @@
 /**
  * Service Worker — Majlis Persaraan Pn. Haliza Digital Photobooth (v3.0.0)
- * Precaches application shell, school crest, and all 6 ArtCraft VectorCraft WebP frames.
+ * Precaches application shell, school crest, and all 9 ArtCraft VectorCraft WebP frames.
  * Never caches user photographs, POST uploads, or external API calls.
  */
 
@@ -12,7 +12,11 @@ const CORE_SHELL = [
   './index.html',
   './config.js',
   './manifest.webmanifest',
-  './assets/textures/majlis-gading.webp',
+  './assets/textures/songket.webp',
+  './assets/ornaments/rose-tl.webp',
+  './assets/ornaments/rose-br.webp',
+  './assets/ornaments/wax-seal.webp',
+  './assets/ornaments/scroll-flourish.webp',
   './assets/textures/paper-ivory-texture.webp',
   './assets/icons/sksj-logo.png',
   './assets/icons/favicon-32.png',
