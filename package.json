@@ -1,0 +1,22 @@
+{
+  "name": "photobooth-haliza",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Photobooth Majlis Persaraan Pn. Haliza binti Kamaruzaman",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test:e2e": "node tools/verify-e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.51.0",
+    "qrcode": "^1.5.4",
+    "vite": "^6.2.0"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.2.5",
+    "@fontsource/inter": "^5.2.5"
+  }
+}

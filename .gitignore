@@ -1,0 +1,16 @@
+node_modules/
+dist/
+tools/qa-screenshots/
+tools/qa-artcraft-preview/
+tools/generated-raw/
+tools/tutorial-assets/
+tools/qa-sample-portrait.jpg
+sample/
+sample.jpg
+promo/sksj-2026-photobooth-poster.*
+.DS_Store
+Thumbs.db
+*.log
+
+# Keep the supplied reference artwork local.
+samplehaliza.png

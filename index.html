@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Majlis Persaraan Pn. Haliza — Digital Photobooth</title>
+  <meta
+    name="description"
+    content="Photobooth Majlis Persaraan Pn. Haliza binti Kamaruzaman di Sekolah Kebangsaan Subang Jaya."
+  />
+  <meta name="theme-color" content="#fbefdc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Persaraan Pn. Haliza" />
+
+  <!-- Open Graph / WhatsApp Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Selaut Kasih, Selangit Kenangan — Majlis Persaraan Pn. Haliza" />
+  <meta property="og:description" content="Ambil dan kongsi foto kenangan bersama Pn. Haliza binti Kamaruzaman." />
+  <meta property="og:image" content="https://alifamzarsandbox.github.io/photobooth-haliza/assets/icons/og-card.jpg" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+
+  <!-- Runtime Administrator Configuration -->
+  <script src="./config.js"></script>
+</head>
+<body>
+  <main id="app">
+    <!-- ======================================================================
+         SCREEN 1 — WARM EDITORIAL WELCOME
+         ====================================================================== -->
+    <section id="screen-landing" class="screen active" aria-label="Selamat datang ke majlis persaraan Pn. Haliza">
+      <div class="landing-backdrop" aria-hidden="true">
+        <img
+          id="heroBackdropImg"
+          class="landing-backdrop-img"
+          src="./assets/textures/majlis-gading.webp"
+          alt=""
+          decoding="async"
+        />
+        <div class="landing-backdrop-veil"></div>
+      </div>
+      <div class="landing-frame-border" aria-hidden="true"></div>
+
+      <div class="landing-shell">
+        <header class="landing-masthead">
+          <span id="landingMonogram" class="masthead-monogram">SK Subang Jaya</span>
+          <span id="landingVenueTop" class="masthead-meta"></span>
+        </header>
+
+        <div class="landing-hero">
+          <div class="landing-crest-wrap">
+            <img
+              id="landingCrestImg"
+              class="landing-crest-img"
+              src="./assets/icons/sksj-logo.png"
+              alt="Lambang Sekolah Kebangsaan Subang Jaya"
+              decoding="async"
+            />
+          </div>
+          <p id="landingGalaLabel" class="label-micro landing-eyebrow">Majlis Persaraan</p>
+          <h1 id="landingHeadline" class="landing-title">
+            Selaut Kasih,<br /><em>Selangit Kenangan</em>
+          </h1>
+
+          <div class="editorial-divider" aria-hidden="true">
+            <span class="editorial-diamond"></span>
+          </div>
+
+          <div class="landing-details">
+            <p id="landingOrg" class="landing-org">Pn. Haliza binti Kamaruzaman</p>
+            <p id="landingDateVenue" class="landing-date-venue"></p>
+            <p id="landingTimeDress" class="landing-time-dress"></p>
+          </div>
+
+          <p id="landingTagline" class="landing-tagline"></p>
+          <p id="landingWarmSubline" class="landing-warm-subline"></p>
+
+          <div class="landing-actions">
+            <button id="enterBoothBtn" type="button" class="btn btn-primary landing-cta-primary">
+              Ambil Foto
+            </button>
+
+            <button id="enterStripBtn" type="button" class="btn btn-outline landing-cta-secondary">
+              Strip 3 Foto
+            </button>
+
+            <label class="landing-gallery-link" for="landingUploadInput" role="button" tabindex="0">
+              <span>Pilih dari Galeri</span>
+              <input id="landingUploadInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <footer class="landing-footer">
+          <p id="landingFooterCredit" class="landing-footer-credit">Sekolah Kebangsaan Subang Jaya</p>
+
+          <div class="pwa-banner">
+            <button id="installPwaBtn" type="button" class="btn btn-ghost hidden">
+              Tambah ke Skrin Utama
+            </button>
+            <p id="iosInstallHint" class="ios-hint hidden">
+              Pada iPhone, tekan <strong>Share</strong> kemudian <strong>Add to Home Screen</strong>.
+            </p>
+            <span id="landingQueuePill" class="queue-pill hidden" role="status"></span>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2 — CALM, SIMPLE CAMERA STUDIO
+         ====================================================================== -->
+    <section id="screen-studio" class="screen" aria-label="Kamera Photobooth">
+      <header class="studio-topbar">
+        <button id="studioBackBtn" type="button" class="nav-pill-btn" aria-label="Kembali ke skrin sambutan">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          <span>Utama</span>
+        </button>
+
+        <div class="studio-mode-switch" role="group" aria-label="Pilih mod foto">
+          <button id="modeSingleBtn" type="button" class="mode-tab" aria-pressed="true">Foto Tunggal</button>
+          <button id="modeStripBtn" type="button" class="mode-tab" aria-pressed="false">Strip 3 Foto</button>
+        </div>
+      </header>
+
+      <!-- Immediately visible 3-Frame Selector + Potret/Group Toggle -->
+      <div class="studio-selector-bar">
+        <div class="frame-pill-group" role="group" aria-label="Pilih bingkai">
+          <button type="button" class="frame-pill" data-frame-choice="hitam-songket" aria-pressed="true">
+            <span class="swatch-dot swatch-noir" aria-hidden="true"></span>
+            <span>Hitam</span>
+          </button>
+          <button type="button" class="frame-pill" data-frame-choice="gading-bunga-raya" aria-pressed="false">
+            <span class="swatch-dot swatch-ivory" aria-hidden="true"></span>
+            <span>Gading</span>
+          </button>
+          <button type="button" class="frame-pill" data-frame-choice="marun-floral" aria-pressed="false">
+            <span class="swatch-dot swatch-navy" aria-hidden="true"></span>
+            <span>Marun</span>
+          </button>
+        </div>
+
+        <div id="studioOrientGroup" class="orient-pill-group" role="group" aria-label="Pilih orientasi foto">
+          <button type="button" class="orient-pill" data-orient-choice="portrait-4-5" aria-pressed="true">Potret</button>
+          <button type="button" class="orient-pill" data-orient-choice="landscape-3-2" aria-pressed="false">Kumpulan</button>
+        </div>
+      </div>
+
+      <div id="studioStageArea" class="studio-stage-area">
+        <div id="stripProgressHud" class="strip-progress-hud hidden" role="status" aria-live="polite">
+          <span id="stripProgressLabel" class="strip-progress-label">Foto 1 daripada 3</span>
+          <div id="stripDots" class="strip-dots"></div>
+        </div>
+
+        <div id="stageFrameBox" class="stage-frame-box">
+          <div id="stagePhotoWindow" class="stage-photo-window">
+            <video id="liveVideo" class="stage-video" playsinline autoplay muted></video>
+          </div>
+          <canvas id="stageOverlayCanvas" class="stage-overlay-canvas" aria-hidden="true"></canvas>
+
+          <div id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">
+            <div class="countdown-ring">
+              <span id="countdownNum" class="countdown-num">3</span>
+            </div>
+            <span id="countdownSub" class="countdown-sub">Senyum...</span>
+          </div>
+
+          <div id="shutterFlash" class="shutter-flash" aria-hidden="true"></div>
+
+          <div id="cameraFallback" class="camera-fallback hidden" role="alert">
+            <p id="cameraFallbackTitle" class="camera-fallback-title">Kamera Tidak Tersedia</p>
+            <p id="cameraFallbackText" class="camera-fallback-text">
+              Benarkan akses kamera atau pilih foto daripada galeri telefon.
+            </p>
+            <div class="camera-fallback-actions">
+              <button id="fallbackUploadBtn" type="button" class="btn btn-primary">Pilih dari Galeri</button>
+              <button id="retryCameraBtn" type="button" class="btn btn-outline">Cuba Kamera Semula</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stripTray" class="strip-tray hidden" aria-label="Foto dalam strip"></div>
+      </div>
+
+      <!-- Simple 3-Button Senior-Friendly Camera Dock -->
+      <div class="studio-controls-dock">
+        <div class="studio-simple-dock">
+          <label class="dock-action-btn" for="galleryFileInput" aria-label="Pilih foto dari galeri">
+            <input id="galleryFileInput" type="file" accept="image/*" hidden />
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5L5 20" /></svg>
+            <span>Galeri</span>
+          </label>
+
+          <div class="shutter-cluster">
+            <button id="shutterBtn" type="button" class="shutter-btn" aria-label="Ambil foto">
+              <span class="shutter-inner"></span>
+            </button>
+            <span id="shutterCaption" class="shutter-caption">Ambil Foto</span>
+          </div>
+
+          <button id="flipCamBtn" type="button" class="dock-action-btn" aria-label="Tukar kamera hadapan atau belakang">
+            <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+            <span>Tukar Kamera</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3 — HEARTFELT KEEPSAKE PREVIEW
+         ====================================================================== -->
+    <section id="screen-preview" class="screen" aria-label="Foto Kenangan Anda">
+      <header class="preview-topbar">
+        <button id="previewBackBtn" type="button" class="nav-pill-btn" aria-label="Kembali ke kamera">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          <span>Kamera</span>
+        </button>
+
+        <div class="preview-topbar-title">
+          <strong>Foto Kenangan Anda</strong>
+          <span id="previewTitleSub">Hitam Songket · Potret</span>
+        </div>
+
+        <div class="topbar-spacer" aria-hidden="true"></div>
+      </header>
+
+      <div class="preview-layout thin-scroll">
+        <div class="preview-stage-col">
+          <div id="previewCanvasWrap" class="preview-canvas-wrap" title="Seret foto untuk mengubah kedudukan">
+            <img id="previewCanvasImg" class="preview-canvas-img" alt="Foto berbingkai majlis persaraan Pn. Haliza" />
+          </div>
+          <p id="previewKeepsakeNote" class="preview-keepsake-note">Kenangan bersama Pn. Haliza binti Kamaruzaman.</p>
+          <p id="previewDragHint" class="preview-drag-hint">Seret foto untuk melaraskan kedudukan.</p>
+        </div>
+
+        <div class="preview-controls-col thin-scroll">
+          <!-- Instant 1-Tap 3-Frame Switcher -->
+          <div class="preview-choice-block">
+            <span class="choice-heading">Pilih Bingkai</span>
+            <div class="frame-pill-group frame-pill-large" role="group" aria-label="Tukar bingkai">
+              <button type="button" class="frame-pill" data-preview-frame="hitam-songket" aria-pressed="true">
+                <span class="swatch-dot swatch-noir" aria-hidden="true"></span>
+                <span>Hitam</span>
+              </button>
+              <button type="button" class="frame-pill" data-preview-frame="gading-bunga-raya" aria-pressed="false">
+                <span class="swatch-dot swatch-ivory" aria-hidden="true"></span>
+                <span>Gading</span>
+              </button>
+              <button type="button" class="frame-pill" data-preview-frame="marun-floral" aria-pressed="false">
+                <span class="swatch-dot swatch-navy" aria-hidden="true"></span>
+                <span>Marun</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Single-Photo Orientation Switcher (Potret / Group) -->
+          <div id="previewOrientBlock" class="preview-choice-block">
+            <span class="choice-heading">Format Foto</span>
+            <div class="orient-pill-group orient-pill-large" role="group" aria-label="Tukar format foto">
+              <button type="button" class="orient-pill" data-preview-orient="portrait-4-5" aria-pressed="true">Potret</button>
+              <button type="button" class="orient-pill" data-preview-orient="landscape-3-2" aria-pressed="false">Berkumpulan</button>
+            </div>
+          </div>
+
+          <!-- Photo Strip Individual Shot Retake (Shown only in Strip Mode) -->
+          <div id="previewStripBlock" class="preview-choice-block hidden">
+            <span class="choice-heading">Ambil semula satu foto</span>
+            <div id="previewStripSlots" class="preview-strip-slots"></div>
+          </div>
+
+          <!-- Two Big Unmistakable Primary Actions -->
+          <div class="preview-primary-actions">
+            <button id="savePhotoBtn" type="button" class="btn btn-primary btn-large">
+              Simpan Foto
+            </button>
+            <button id="shareMomentBtn" type="button" class="btn btn-outline btn-large">
+              Kongsi Foto
+            </button>
+          </div>
+
+          <!-- Optional Explicit-Consent Event Gallery Upload (Hidden unless configured) -->
+          <div id="memoriesCard" class="memories-card hidden">
+            <div class="memories-card-head">
+              <h2 id="memoriesTitle" class="memories-card-title">Tambah ke Album Majlis</h2>
+              <span class="memories-optional-tag">Pilihan</span>
+            </div>
+            <p id="memoriesDesc" class="memories-card-desc">
+              Simpan kenangan ini dalam album majlis persaraan.
+            </p>
+            <label class="memories-consent-label">
+              <input id="memoriesConsentCheck" type="checkbox" />
+              <span id="memoriesConsentLabel">
+                Saya bersetuju berkongsi foto ini dalam album persendirian majlis persaraan.
+              </span>
+            </label>
+            <button id="memoriesUploadBtn" type="button" class="btn btn-outline" disabled>
+              Tambah ke Album Majlis
+            </button>
+            <div id="memoriesProgressTrack" class="upload-progress-track hidden">
+              <div id="memoriesProgressBar" class="upload-progress-bar"></div>
+            </div>
+            <p id="memoriesStatus" class="upload-status-text" role="status"></p>
+            <a id="memoriesGalleryLink" class="btn btn-ghost hidden" target="_blank" rel="noopener noreferrer">
+              Lihat Album Majlis
+            </a>
+          </div>
+
+          <div class="preview-retake-row">
+            <button id="previewRetakeBtn" type="button" class="btn btn-ghost retake-btn-clear">
+              Ambil Foto Lagi
+            </button>
+          </div>
+
+          <footer class="preview-footer-credit">
+            <p id="previewFooterCredit">Sekolah Kebangsaan Subang Jaya</p>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <div id="appToast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

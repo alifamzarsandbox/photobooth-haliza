@@ -1,0 +1,69 @@
+/* ============================================================================
+   LUXURY EDITORIAL DESIGN TOKENS — Majlis Persaraan Pn. Haliza
+   Inspired by Saint Laurent restraint, Cartier precision, and Vogue editorial.
+   ============================================================================ */
+
+:root {
+  /* Core Palette */
+  --bg-obsidian: #101110;
+  --bg-charcoal: #1C1D1B;
+  --bg-surface: #161715;
+  --bg-elevated: #222320;
+
+  /* Brand & Accent */
+  --gold: #D9BD8C;
+  --gold-bright: #E8CFA2;
+  --gold-dim: rgba(217, 189, 140, 0.55);
+  --gold-hairline: rgba(217, 189, 140, 0.24);
+  --gold-hairline-strong: rgba(217, 189, 140, 0.45);
+  --gold-tint: rgba(217, 189, 140, 0.08);
+
+  /* Typography Ink */
+  --ivory: #F4E8D3;
+  --ivory-soft: #EFE5D5;
+  --stone: #A39B8D;
+  --stone-dim: rgba(163, 155, 141, 0.65);
+
+  /* Extended Gala Collection Accents */
+  --emerald: #12372B;
+  --bordeaux: #461F2C;
+  --marun-floral: #101C30;
+
+  /* Feedback */
+  --status-ok: #7FB695;
+  --status-warn: #D9BD8C;
+  --status-err: #C97676;
+
+  /* Font Families */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Editorial Tracking */
+  --track-micro: 0.22em;
+  --track-label: 0.16em;
+  --track-wide: 0.1em;
+  --track-tight: -0.015em;
+
+  /* Radii — Architectural, restrained, never overly rounded */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  /* Elevation & Shadows */
+  --shadow-editorial: 0 24px 64px rgba(0, 0, 0, 0.62);
+  --shadow-subtle: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 600ms;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
