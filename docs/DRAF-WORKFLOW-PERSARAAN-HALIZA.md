@@ -2,14 +2,14 @@
 
 **Majlis Persaraan · Selaut Kasih, Selangit Kenangan · Pn. Haliza binti Kamaruzaman**
 
-Gunakan photobooth SKSJ sedia ada sebagai asas. Perubahan yang tetamu akan lihat ialah identiti majlis pada skrin sambutan, label Bahasa Melayu dan tiga pilihan bingkai baharu. Rujukan visual ialah [sampel Pn. Haliza](../samplehaliza.png).
+Gunakan photobooth SKSJ sedia ada sebagai asas. Butiran majlis menggunakan bahasa Melayu. Pilihan warna dan kawalan foto menggunakan bahasa Inggeris. Rujukan visual ialah [sampel Pn. Haliza](../samplehaliza.png).
 
 ## Pengalaman tetamu
 
-1. **Masuk melalui kod QR.** Skrin sambutan memaparkan lambang SKSJ, “Majlis Persaraan”, tema “Selaut Kasih, Selangit Kenangan” dan nama penuh Pn. Haliza. Cadangan rupa ialah latar gading, tajuk marun dan aksen emas nipis.
-2. **Pilih cara bergambar.** Kekalkan tiga pintu masuk sedia ada dengan label “Ambil Foto”, “Strip 3 Foto” dan “Pilih dari Galeri”. Untuk satu foto, tetamu boleh memilih format potret atau berkumpulan. Pilihan galeri juga boleh digunakan jika kamera tidak mendapat kebenaran.
+1. **Masuk melalui kod QR.** Skrin sambutan memaparkan bunga raya emas, “Majlis Persaraan”, tema “Selaut Kasih, Selangit Kenangan” dan nama penuh Pn. Haliza di atas latar hitam.
+2. **Pilih cara bergambar.** Gunakan “Take Photo”, “3-Photo Strip” atau “Choose from Gallery”. Untuk satu foto, tetamu boleh memilih “Portrait” atau “Group”. Pilihan galeri juga boleh digunakan jika kamera tidak mendapat kebenaran.
 3. **Pilih bingkai dan rakam.** Tunjukkan bingkai terus di atas paparan kamera. Untuk strip, kira detik memandu tetamu mengambil tiga pose mengikut turutan.
-4. **Semak dan bawa pulang.** Pada pratonton, tetamu boleh menukar bingkai tanpa mengambil semula gambar. Untuk strip, mereka juga boleh mengulang satu pose. Dua tindakan utama ialah “Simpan Foto” dan “Kongsi Foto”.
+4. **Semak dan bawa pulang.** Pada pratonton, tetamu boleh menukar bingkai tanpa mengambil semula gambar. Untuk strip, mereka juga boleh mengulang satu pose. Dua tindakan utama ialah “Save Photo” dan “Share Photo”.
 
 ## Reka bentuk bingkai
 
@@ -19,7 +19,7 @@ Gunakan photobooth SKSJ sedia ada sebagai asas. Perubahan yang tetamu akan lihat
 | Gading Bunga Raya | Dasar gading, bunga raya berjalur emas di penjuru dan tajuk marun. |
 | Marun Floral | Dasar marun, bunga dan daun emas di bahagian atas serta jalur songket di bawah. |
 
-Pada setiap bingkai, letakkan lambang dan nama **Sekolah Kebangsaan Subang Jaya** di atas. Di bawah ruang foto, susun “Majlis Persaraan”, tema dalam dua baris dan nama penuh pada plak emas. Gunakan strip sebagai rujukan utama kerana itulah format yang ditunjukkan dalam sampel. Untuk potret dan foto berkumpulan, sesuaikan hiasan dengan ruang di luar foto supaya wajah tetamu dan nama Pn. Haliza jelas.
+Letakkan lambang sekolah di atas ruang foto. Potret dan strip menggunakan nama penuh sekolah dalam tiga baris. Bingkai kumpulan menggunakan “SK Subang Jaya” sebaris, tema majlis dalam satu baris di bawah foto, diikuti nama Pn. Haliza dan tarikh. Jarakkan hiasan daripada teks dan ruang wajah tetamu.
 
 ## Urutan pelaksanaan
 

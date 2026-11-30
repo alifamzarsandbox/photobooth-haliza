@@ -15,7 +15,7 @@ const CORE_SHELL = [
   './assets/textures/songket.webp',
   './assets/ornaments/rose-tl.webp',
   './assets/ornaments/rose-br.webp',
-  './assets/ornaments/wax-seal.webp',
+  './assets/ornaments/bunga-raya.webp',
   './assets/ornaments/scroll-flourish.webp',
   './assets/textures/paper-ivory-texture.webp',
   './assets/icons/sksj-logo.png',

@@ -98,7 +98,11 @@ def frame_svg(theme, layout):
     arch = min(top*.62, W*.1)
     parts.append(path(f'M{inset},{H-inset} V{inset+arch} Q{inset},{inset} {inset+arch},{inset} H{W-inset-arch} Q{W-inset},{inset} {W-inset},{inset+arch} V{H-inset} Z',bronze,2*u))
     if theme == "hitam-songket":
-        parts.append(woven_border(W*.08,H-34*u,W*.84,22*u,bronze))
+        if not strip:
+            for x in (W*.08, W*.66):
+                parts.append(woven_border(x,H-34*u,W*.26,22*u,bronze))
+        else:
+            parts.append(woven_border(W*.08,H-34*u,W*.84,22*u,bronze))
         # A narrow, continuous woven selvedge at the edges of the photo apertures.
         for edge in (27*u, W-27*u):
             band = woven_border(0,0,bottom-top,23*u,bronze)
@@ -123,36 +127,47 @@ def frame_svg(theme, layout):
             dx=i*9*u
             parts.append(path(f'M{inset},{H-foot*.30+dx} Q{W*.10},{H-foot*.09+dx} {W*.25},{H-inset-dx}',bronze,1.6*u))
 
-    # Align the three school-name lines to a common edge beside the crest.
-    crest = min(top*.62,W*.13)
-    school_size = min(top*.21, W*.047)
-    line_step = school_size*1.12
+    # The wide edition has room for a single, larger school signature.
+    crest = min(top*.59 if group else top*.62, W*.13)
+    school_size = top*.46 if group else min(top*.21, W*.047)
     gap = 30*u
-    block = school_size*7.5
+    block = school_size*(7.0 if group else 7.5)
+    center_y = top*(.54 if group else .5)
     emblem_x = c - (block+crest+gap)/2
     text_x = emblem_x+crest+gap
-    parts.append(picture("icons/sksj-logo.png",emblem_x,top*.5-crest*.50,crest,crest))
+    parts.append(picture("icons/sksj-logo.png",emblem_x,center_y-crest*.50,crest,crest))
     separator = text_x-gap/2
-    parts.append(path(f"M{separator},{top*.24} V{top*.76}",bronze,1.5*u))
-    middle_baseline = top*.5 + school_size*.34
-    for row, name in enumerate(("SEKOLAH", "KEBANGSAAN", "SUBANG JAYA"), start=-1):
-        parts.append(lettering(text_x, middle_baseline+row*line_step, name,
+    parts.append(path(f"M{separator},{center_y-top*.26} V{center_y+top*.26}",bronze,1.5*u))
+    school_lines = ("SK Subang Jaya",) if group else ("SEKOLAH", "KEBANGSAAN", "SUBANG JAYA")
+    baseline = center_y + school_size*(.25 if group else .34)
+    for row, name in enumerate(school_lines):
+        offset = (row - (len(school_lines)-1)/2)*school_size*1.12
+        parts.append(lettering(text_x, baseline+offset, name,
                                "Palatino Linotype", school_size, gold, .6*u, anchor="start"))
     for x,y,w,h,r in slots:
         for gap,colour,weight in [(9*u,bronze,2*u),(4*u,gold,3*u)]:
             parts.append(path(aperture(x-gap,y-gap,w+gap*2,h+gap*2,r+gap),colour,weight))
 
-    # Separate editions for a short landscape caption and the taller strip.
-    parts.append(lettering(c,bottom+foot*.16,"MAJLIS PERSARAAN","Palatino Linotype",min(foot*.081,W*.029),gold,3*u))
     if group:
-        parts.append(lettering(c,bottom+foot*.48,"Selaut Kasih, Selangit Kenangan","Monotype Corsiva",foot*.30,ink))
+        # Keep the two shorter details on a common baseline above the bottom ornament.
+        parts.append(lettering(c,bottom+foot*.21,"MAJLIS PERSARAAN","Palatino Linotype",foot*.125,gold,3*u))
+        parts.append(lettering(c,bottom+foot*.53,"Selaut Kasih, Selangit Kenangan","Monotype Corsiva",foot*.33,ink))
+        detail_y = bottom+foot*.77
+        divider_x = W*.60
+        parts.append(lettering(divider_x-28*u,detail_y,"Pn. Haliza binti Kamaruzaman",
+                               "Palatino Linotype",foot*.17,ink,anchor="end"))
+        parts.append(path(f"M{divider_x},{detail_y-foot*.12} v{foot*.13}",bronze,2*u))
+        parts.append(lettering(divider_x+28*u,detail_y,"4 DISEMBER 2026","Palatino Linotype",foot*.14,gold,1.4*u,anchor="start"))
     else:
-        parts.append(lettering(c,bottom+foot*.38,"Selaut Kasih,","Monotype Corsiva",min(foot*.246,W*.114),ink))
-        parts.append(lettering(c,bottom+foot*.575,"Selangit Kenangan","Monotype Corsiva",min(foot*.246,W*.114),ink))
-    rule_y = bottom+foot*(.55 if group else .635)
-    parts.append(picture("ornaments/scroll-flourish.webp",c-W*.16,rule_y-foot*.045,W*.32,foot*.09))
-    parts.append(lettering(c,bottom+foot*(.77 if group else .77),"Pn. Haliza binti Kamaruzaman","Palatino Linotype",min(foot*.139,W*.046),ink))
-    parts.append(lettering(c,bottom+foot*.88,"4 DISEMBER 2026","Palatino Linotype",min(foot*.07,W*.025),gold,2.5*u))
+        label, title, rule, name, date = (.16,.38,.635,.77,.88)
+        if theme == "hitam-songket" and layout == "portrait":
+            label, title, rule, name, date = (.145,.35,.60,.72,.837)
+        parts.append(lettering(c,bottom+foot*label,"MAJLIS PERSARAAN","Palatino Linotype",min(foot*.081,W*.029),gold,3*u))
+        parts.append(lettering(c,bottom+foot*title,"Selaut Kasih,","Monotype Corsiva",min(foot*.246,W*.114),ink))
+        parts.append(lettering(c,bottom+foot*(title+.195),"Selangit Kenangan","Monotype Corsiva",min(foot*.246,W*.114),ink))
+        parts.append(picture("ornaments/scroll-flourish.webp",c-W*.16,bottom+foot*(rule-.045),W*.32,foot*.09))
+        parts.append(lettering(c,bottom+foot*name,"Pn. Haliza binti Kamaruzaman","Palatino Linotype",min(foot*.139,W*.046),ink))
+        parts.append(lettering(c,bottom+foot*date,"4 DISEMBER 2026","Palatino Linotype",min(foot*.07,W*.025),gold,2.5*u))
     parts.append('</svg>')
     return '\n'.join(parts)
 
@@ -162,9 +177,21 @@ def convert(source, destination, *flags):
     subprocess.run(cmd, check=True, capture_output=True)
 
 
+def export_floral_mark(directory):
+    master = MASTERS/"bunga-raya.vectorcraft"
+    convert(MASTERS/"bunga-raya.svg",master)
+    raster = directory/"bunga-raya.png"
+    convert(master,raster,"--scale","3")
+    with Image.open(raster) as image:
+        cropped = image.convert("RGBA")
+        cropped = cropped.crop(cropped.getchannel("A").getbbox())
+        cropped.save(ASSETS/"ornaments/bunga-raya.webp",quality=96,method=6)
+
+
 def main():
     MASTERS.mkdir(exist_ok=True)
     with TemporaryDirectory() as tmp:
+        export_floral_mark(Path(tmp))
         for theme in THEMES:
             for layout,(width,height,slots) in LAYOUTS.items():
                 key = f"{theme}-{layout}"

@@ -251,7 +251,7 @@ export function initPhotoboothApp() {
     } else if (reason === 'denied') {
       els.cameraFallbackTitle.textContent = 'Kebenaran Kamera Diperlukan';
       els.cameraFallbackText.textContent =
-        'Benarkan akses kamera dan tekan Cuba Kamera Semula, atau pilih foto dari galeri.';
+        'Benarkan akses kamera dan tekan Retry Camera, atau pilih foto dari galeri.';
     } else {
       els.cameraFallbackTitle.textContent = 'Kamera Tidak Tersedia';
       els.cameraFallbackText.textContent =
@@ -331,6 +331,7 @@ export function initPhotoboothApp() {
       event: CONFIG.event,
       activeSlotIndex: state.activeStripSlot,
       capturedSlots: state.stripShots,
+      onFrameReady: redrawLiveOverlay,
     });
   }
 
@@ -351,11 +352,11 @@ export function initPhotoboothApp() {
     });
 
     if (state.isCapturing) {
-      els.shutterCaption.textContent = 'Batal';
+      els.shutterCaption.textContent = 'Cancel';
     } else if (state.replacingSingleSlotIndex !== null) {
-      els.shutterCaption.textContent = `Ulang #${state.replacingSingleSlotIndex + 1}`;
+      els.shutterCaption.textContent = `Retake #${state.replacingSingleSlotIndex + 1}`;
     } else {
-      els.shutterCaption.textContent = isStrip ? 'Mula 3 Foto' : 'Ambil Foto';
+      els.shutterCaption.textContent = isStrip ? 'Start Strip' : 'Take Photo';
     }
 
     els.stripProgressHud.classList.toggle('hidden', !isStrip);
@@ -368,9 +369,9 @@ export function initPhotoboothApp() {
     const capturedCount = state.stripShots.filter(Boolean).length;
 
     if (state.replacingSingleSlotIndex !== null) {
-      els.stripProgressLabel.textContent = `Mengulang foto ${state.replacingSingleSlotIndex + 1} daripada ${total}`;
+      els.stripProgressLabel.textContent = `Retaking photo ${state.replacingSingleSlotIndex + 1} of ${total}`;
     } else {
-      els.stripProgressLabel.textContent = `Foto ${Math.min(state.activeStripSlot + 1, total)} daripada ${total}`;
+      els.stripProgressLabel.textContent = `Photo ${Math.min(state.activeStripSlot + 1, total)} of ${total}`;
     }
 
     els.stripDots.innerHTML = '';
@@ -388,11 +389,11 @@ export function initPhotoboothApp() {
       slotBtn.className = 'strip-thumb-slot';
       if (state.stripShots[i]) slotBtn.classList.add('filled');
       if (i === state.activeStripSlot) slotBtn.classList.add('active-slot');
-      slotBtn.setAttribute('aria-label', `Foto ${i + 1}`);
+      slotBtn.setAttribute('aria-label', `Photo ${i + 1}`);
       if (state.stripShots[i]?.thumbUrl) {
         const img = document.createElement('img');
         img.src = state.stripShots[i].thumbUrl;
-        img.alt = `Foto ${i + 1}`;
+        img.alt = `Photo ${i + 1}`;
         slotBtn.appendChild(img);
       } else {
         slotBtn.textContent = String(i + 1);
@@ -413,7 +414,7 @@ export function initPhotoboothApp() {
       doneBtn.style.minHeight = '46px';
       doneBtn.style.padding = '0 1rem';
       doneBtn.style.fontSize = '0.72rem';
-      doneBtn.textContent = 'Lihat Strip';
+      doneBtn.textContent = 'View Strip';
       doneBtn.addEventListener('click', () => openStripPreview());
       els.stripTray.appendChild(doneBtn);
     }
@@ -441,7 +442,7 @@ export function initPhotoboothApp() {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  async function runCountdown(seconds, subText = 'Senyum...') {
+  async function runCountdown(seconds, subText = 'Smile!') {
     if (!seconds || seconds <= 0) return true;
     els.countdownSub.textContent = subText;
     els.countdownOverlay.classList.remove('hidden');
@@ -497,7 +498,7 @@ export function initPhotoboothApp() {
 
     try {
       if (state.mode === 'single') {
-        const ok = await runCountdown(state.countdownSec, 'Senyum...');
+        const ok = await runCountdown(state.countdownSec, 'Smile!');
         if (!ok) return;
         fireShutterVisual();
         const frameCanvas = camera.captureFrame();
@@ -526,7 +527,7 @@ export function initPhotoboothApp() {
           state.activeStripSlot = idx;
           syncStudioUI();
           fitStage();
-          const ok = await runCountdown(state.countdownSec, `Foto ${idx + 1} daripada ${total}`);
+          const ok = await runCountdown(state.countdownSec, `Photo ${idx + 1} of ${total}`);
           if (!ok) return;
           fireShutterVisual();
           const cap = captureStripShot();
@@ -553,7 +554,7 @@ export function initPhotoboothApp() {
           fitStage();
           const ok = await runCountdown(
             i === startSlot ? state.countdownSec : CONFIG.photobooth.photostripGapSeconds || 3,
-            `Pose ${i + 1} daripada ${total}`
+            `Pose ${i + 1} of ${total}`
           );
           if (!ok) return;
           fireShutterVisual();
@@ -649,7 +650,7 @@ export function initPhotoboothApp() {
           state.activeStripSlot = Math.min(idx + 1, total - 1);
           syncStudioUI();
           fitStage();
-          showToast(`Foto ${idx + 1} added. Ready for Foto ${state.activeStripSlot + 1}.`);
+          showToast(`Photo ${idx + 1} added. Ready for photo ${state.activeStripSlot + 1}.`);
         }
         return;
       }
@@ -702,7 +703,7 @@ export function initPhotoboothApp() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'preview-slot-btn';
-        btn.textContent = `Ulang ${idx + 1}`;
+        btn.textContent = `Retake ${idx + 1}`;
         btn.addEventListener('click', () => {
           state.replacingSingleSlotIndex = idx;
           state.activeStripSlot = idx;

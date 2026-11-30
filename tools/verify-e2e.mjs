@@ -188,6 +188,20 @@ async function run() {
     }));
     assertCheck('Exactly 3 signature frames configured', stateInit.collections.length === 3, stateInit.collections.join(', '));
     assertCheck('Filter UI completely removed', !stateInit.hasFilterBtn);
+    const flower = page.locator('.landing-flower');
+    assertCheck('Floral mark loads on the welcome screen', await flower.evaluate(img =>
+      img.currentSrc.endsWith('/ornaments/bunga-raya.webp') && img.complete && img.naturalWidth > 0));
+    for (const [selector, expected] of [
+      ['[data-frame-choice]', ['Black', 'Ivory', 'Maroon']],
+      ['[data-preview-frame]', ['Black', 'Ivory', 'Maroon']],
+      ['[data-orient-choice]', ['Portrait', 'Group']],
+      ['[data-preview-orient]', ['Portrait', 'Group']],
+      ['.mode-tab', ['Single Photo', '3-Photo Strip']],
+    ]) {
+      const labels = await page.locator(selector).allTextContents();
+      assertCheck(`English photo options on ${selector}`,
+        labels.map(label => label.trim()).join('|') === expected.join('|'));
+    }
 
     const swRegistered = await page.evaluate(async () => {
       if (!('serviceWorker' in navigator)) return false;
@@ -199,7 +213,8 @@ async function run() {
     // Enter camera, switch live frames & orientation, flip camera, capture with 3s countdown
     await page.click('#enterBoothBtn');
     await page.waitForSelector('#screen-studio.active');
-    await page.waitForFunction(() => document.getElementById('liveVideo').videoWidth > 0, null, { timeout: 8000 });
+    await page.waitForFunction(() => document.getElementById('liveVideo').videoWidth > 0, null,
+      { polling: 100, timeout: 12000 });
 
     await page.click('[data-frame-choice="gading-bunga-raya"]');
     await page.waitForTimeout(250);

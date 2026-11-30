@@ -131,7 +131,7 @@ function drawSlotPhoto(ctx, slot, source, transform = {}) {
 
 export function renderLiveFrameOverlay(
   canvas,
-  { collectionId, layoutId, event, activeSlotIndex = 0, capturedSlots = [] }
+  { collectionId, layoutId, event, activeSlotIndex = 0, capturedSlots = [], onFrameReady }
 ) {
   const layout = getLayout(layoutId);
   const collection = getCollection(collectionId);
@@ -158,9 +158,7 @@ export function renderLiveFrameOverlay(
   if (!artImg) {
     // Load asynchronously and trigger repaint once ready; draw clean fallback meantime
     ensureArtcraftFrame(collectionId, layoutId).then((loaded) => {
-      if (loaded) {
-        renderLiveFrameOverlay(canvas, { collectionId, layoutId, event, activeSlotIndex, capturedSlots });
-      }
+      if (loaded) onFrameReady();
     });
     collection.drawBackground(ctx, W, H, paperCache);
     ctx.save();
@@ -189,7 +187,7 @@ export function renderLiveFrameOverlay(
         ctx.font = `400 ${Math.max(14, Math.round(W * 0.055))}px 'Cormorant Garamond', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`Foto ${idx + 1}`, slot.x + slot.w / 2, slot.y + slot.h / 2);
+        ctx.fillText(`Photo ${idx + 1}`, slot.x + slot.w / 2, slot.y + slot.h / 2);
         ctx.restore();
       }
     });

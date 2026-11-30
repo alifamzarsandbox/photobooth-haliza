@@ -17,9 +17,9 @@ function format(id, artKey, name, shortName) {
 }
 
 export const FRAME_LAYOUTS = {
-  'portrait-4-5': format('portrait-4-5', 'portrait', 'Potret', 'Potret'),
-  'landscape-3-2': format('landscape-3-2', 'group', 'Berkumpulan', 'Kumpulan'),
-  'photostrip-3': format('photostrip-3', 'strip', 'Strip 3 Foto', 'Strip Foto'),
+  'portrait-4-5': format('portrait-4-5', 'portrait', 'Portrait', 'Portrait'),
+  'landscape-3-2': format('landscape-3-2', 'group', 'Group', 'Group'),
+  'photostrip-3': format('photostrip-3', 'strip', '3-Photo Strip', 'Photo Strip'),
 };
 
 export function getLayout(id) {

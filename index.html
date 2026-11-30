@@ -49,15 +49,8 @@
 
 
         <div class="landing-hero">
-          <div class="landing-crest-wrap">
-            <img
-              id="landingCrestImg"
-              class="landing-crest-img"
-              src="./assets/ornaments/wax-seal.webp"
-              alt=""
-              decoding="async"
-            />
-          </div>
+          <img class="landing-flower" src="./assets/ornaments/bunga-raya.webp"
+               width="543" height="447" alt="" />
           <p id="landingGalaLabel" class="label-micro landing-eyebrow">Majlis Persaraan</p>
           <h1 id="landingHeadline" class="landing-title">
             Selaut Kasih,<br /><em>Selangit Kenangan</em>
@@ -74,17 +67,17 @@
 
           <p id="landingWarmSubline" class="landing-warm-subline"></p>
 
-          <div class="landing-actions">
+          <div class="landing-actions" lang="en">
             <button id="enterBoothBtn" type="button" class="btn btn-primary landing-cta-primary">
-              Ambil Foto
+              Take Photo
             </button>
 
             <button id="enterStripBtn" type="button" class="btn btn-outline landing-cta-secondary">
-              Strip 3 Foto
+              3-Photo Strip
             </button>
 
             <label class="landing-gallery-link">
-              <span>Pilih dari Galeri</span>
+              <span>Choose from Gallery</span>
               <input id="landingUploadInput" type="file" accept="image/*" class="sr-only" />
             </label>
           </div>
@@ -120,38 +113,38 @@
           <span>Utama</span>
         </button>
 
-        <div class="studio-mode-switch" role="group" aria-label="Pilih mod foto">
-          <button id="modeSingleBtn" type="button" class="mode-tab" aria-pressed="true">Foto Tunggal</button>
-          <button id="modeStripBtn" type="button" class="mode-tab" aria-pressed="false">Strip 3 Foto</button>
+        <div class="studio-mode-switch" lang="en" role="group" aria-label="Photo mode">
+          <button id="modeSingleBtn" type="button" class="mode-tab" aria-pressed="true">Single Photo</button>
+          <button id="modeStripBtn" type="button" class="mode-tab" aria-pressed="false">3-Photo Strip</button>
         </div>
       </header>
 
       <!-- Immediately visible 3-Frame Selector + Potret/Group Toggle -->
-      <div class="studio-selector-bar">
-        <div class="frame-pill-group" role="group" aria-label="Pilih bingkai">
+      <div class="studio-selector-bar" lang="en">
+        <div class="frame-pill-group" role="group" aria-label="Frame colour">
           <button type="button" class="frame-pill" data-frame-choice="hitam-songket" aria-pressed="true">
             <span class="swatch-dot swatch-noir" aria-hidden="true"></span>
-            <span>Hitam</span>
+            <span>Black</span>
           </button>
           <button type="button" class="frame-pill" data-frame-choice="gading-bunga-raya" aria-pressed="false">
             <span class="swatch-dot swatch-ivory" aria-hidden="true"></span>
-            <span>Gading</span>
+            <span>Ivory</span>
           </button>
           <button type="button" class="frame-pill" data-frame-choice="marun-floral" aria-pressed="false">
             <span class="swatch-dot swatch-navy" aria-hidden="true"></span>
-            <span>Marun</span>
+            <span>Maroon</span>
           </button>
         </div>
 
-        <div id="studioOrientGroup" class="orient-pill-group" role="group" aria-label="Pilih orientasi foto">
-          <button type="button" class="orient-pill" data-orient-choice="portrait-4-5" aria-pressed="true">Potret</button>
-          <button type="button" class="orient-pill" data-orient-choice="landscape-3-2" aria-pressed="false">Kumpulan</button>
+        <div id="studioOrientGroup" class="orient-pill-group" role="group" aria-label="Photo format">
+          <button type="button" class="orient-pill" data-orient-choice="portrait-4-5" aria-pressed="true">Portrait</button>
+          <button type="button" class="orient-pill" data-orient-choice="landscape-3-2" aria-pressed="false">Group</button>
         </div>
       </div>
 
       <div id="studioStageArea" class="studio-stage-area">
-        <div id="stripProgressHud" class="strip-progress-hud hidden" role="status" aria-live="polite">
-          <span id="stripProgressLabel" class="strip-progress-label">Foto 1 daripada 3</span>
+        <div lang="en" id="stripProgressHud" class="strip-progress-hud hidden" role="status" aria-live="polite">
+          <span id="stripProgressLabel" class="strip-progress-label">Photo 1 of 3</span>
           <div id="stripDots" class="strip-dots"></div>
         </div>
 
@@ -161,11 +154,11 @@
           </div>
           <canvas id="stageOverlayCanvas" class="stage-overlay-canvas" aria-hidden="true"></canvas>
 
-          <div id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">
+          <div lang="en" id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">
             <div class="countdown-ring">
               <span id="countdownNum" class="countdown-num">3</span>
             </div>
-            <span id="countdownSub" class="countdown-sub">Senyum...</span>
+            <span id="countdownSub" class="countdown-sub">Smile!</span>
           </div>
 
           <div id="shutterFlash" class="shutter-flash" aria-hidden="true"></div>
@@ -175,35 +168,35 @@
             <p id="cameraFallbackText" class="camera-fallback-text">
               Benarkan akses kamera atau pilih foto daripada galeri telefon.
             </p>
-            <div class="camera-fallback-actions">
-              <button id="fallbackUploadBtn" type="button" class="btn btn-primary">Pilih dari Galeri</button>
-              <button id="retryCameraBtn" type="button" class="btn btn-outline">Cuba Kamera Semula</button>
+            <div class="camera-fallback-actions" lang="en">
+              <button id="fallbackUploadBtn" type="button" class="btn btn-primary">Choose from Gallery</button>
+              <button id="retryCameraBtn" type="button" class="btn btn-outline">Retry Camera</button>
             </div>
           </div>
         </div>
 
-        <div id="stripTray" class="strip-tray hidden" aria-label="Foto dalam strip"></div>
+        <div lang="en" id="stripTray" class="strip-tray hidden" aria-label="Photos in strip"></div>
       </div>
 
       <!-- Simple 3-Button Senior-Friendly Camera Dock -->
       <div class="studio-controls-dock">
-        <div class="studio-simple-dock">
-          <label class="dock-action-btn" for="galleryFileInput" aria-label="Pilih foto dari galeri">
+        <div class="studio-simple-dock" lang="en">
+          <label class="dock-action-btn" for="galleryFileInput" aria-label="Choose a photo from gallery">
             <input id="galleryFileInput" type="file" accept="image/*" hidden />
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5L5 20" /></svg>
-            <span>Galeri</span>
+            <span>Gallery</span>
           </label>
 
           <div class="shutter-cluster">
-            <button id="shutterBtn" type="button" class="shutter-btn" aria-label="Ambil foto">
+            <button id="shutterBtn" type="button" class="shutter-btn" aria-labelledby="shutterCaption">
               <span class="shutter-inner"></span>
             </button>
-            <span id="shutterCaption" class="shutter-caption">Ambil Foto</span>
+            <span id="shutterCaption" class="shutter-caption">Take Photo</span>
           </div>
 
-          <button id="flipCamBtn" type="button" class="dock-action-btn" aria-label="Tukar kamera hadapan atau belakang">
+          <button id="flipCamBtn" type="button" class="dock-action-btn" aria-label="Switch camera">
             <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
-            <span>Tukar Kamera</span>
+            <span>Switch Camera</span>
           </button>
         </div>
       </div>
@@ -221,7 +214,7 @@
 
         <div class="preview-topbar-title">
           <strong>Foto Kenangan Anda</strong>
-          <span id="previewTitleSub">Hitam Songket · Potret</span>
+          <span lang="en" id="previewTitleSub">Black · Portrait</span>
         </div>
 
         <div class="topbar-spacer" aria-hidden="true"></div>
@@ -238,46 +231,46 @@
 
         <div class="preview-controls-col thin-scroll">
           <!-- Instant 1-Tap 3-Frame Switcher -->
-          <div class="preview-choice-block">
-            <span class="choice-heading">Pilih Bingkai</span>
-            <div class="frame-pill-group frame-pill-large" role="group" aria-label="Tukar bingkai">
+          <div lang="en" class="preview-choice-block">
+            <span class="choice-heading">Frame colour</span>
+            <div class="frame-pill-group frame-pill-large" role="group" aria-label="Frame colour">
               <button type="button" class="frame-pill" data-preview-frame="hitam-songket" aria-pressed="true">
                 <span class="swatch-dot swatch-noir" aria-hidden="true"></span>
-                <span>Hitam</span>
+                <span>Black</span>
               </button>
               <button type="button" class="frame-pill" data-preview-frame="gading-bunga-raya" aria-pressed="false">
                 <span class="swatch-dot swatch-ivory" aria-hidden="true"></span>
-                <span>Gading</span>
+                <span>Ivory</span>
               </button>
               <button type="button" class="frame-pill" data-preview-frame="marun-floral" aria-pressed="false">
                 <span class="swatch-dot swatch-navy" aria-hidden="true"></span>
-                <span>Marun</span>
+                <span>Maroon</span>
               </button>
             </div>
           </div>
 
           <!-- Single-Photo Orientation Switcher (Potret / Group) -->
-          <div id="previewOrientBlock" class="preview-choice-block">
-            <span class="choice-heading">Format Foto</span>
-            <div class="orient-pill-group orient-pill-large" role="group" aria-label="Tukar format foto">
-              <button type="button" class="orient-pill" data-preview-orient="portrait-4-5" aria-pressed="true">Potret</button>
-              <button type="button" class="orient-pill" data-preview-orient="landscape-3-2" aria-pressed="false">Berkumpulan</button>
+          <div id="previewOrientBlock" lang="en" class="preview-choice-block">
+            <span class="choice-heading">Photo format</span>
+            <div class="orient-pill-group orient-pill-large" role="group" aria-label="Photo format">
+              <button type="button" class="orient-pill" data-preview-orient="portrait-4-5" aria-pressed="true">Portrait</button>
+              <button type="button" class="orient-pill" data-preview-orient="landscape-3-2" aria-pressed="false">Group</button>
             </div>
           </div>
 
           <!-- Photo Strip Individual Shot Retake (Shown only in Strip Mode) -->
-          <div id="previewStripBlock" class="preview-choice-block hidden">
-            <span class="choice-heading">Ambil semula satu foto</span>
+          <div id="previewStripBlock" lang="en" class="preview-choice-block hidden">
+            <span class="choice-heading">Retake a photo</span>
             <div id="previewStripSlots" class="preview-strip-slots"></div>
           </div>
 
           <!-- Two Big Unmistakable Primary Actions -->
-          <div class="preview-primary-actions">
+          <div class="preview-primary-actions" lang="en">
             <button id="savePhotoBtn" type="button" class="btn btn-primary btn-large">
-              Simpan Foto
+              Save Photo
             </button>
             <button id="shareMomentBtn" type="button" class="btn btn-outline btn-large">
-              Kongsi Foto
+              Share Photo
             </button>
           </div>
 
@@ -308,9 +301,9 @@
             </a>
           </div>
 
-          <div class="preview-retake-row">
+          <div class="preview-retake-row" lang="en">
             <button id="previewRetakeBtn" type="button" class="btn btn-ghost retake-btn-clear">
-              Ambil Foto Lagi
+              Take Another Photo
             </button>
           </div>
 
