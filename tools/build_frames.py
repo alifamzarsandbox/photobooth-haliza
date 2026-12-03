@@ -80,6 +80,24 @@ def leaf(x, y, scale, angle, stroke):
     return f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">{outline}{vein}</g>'
 
 
+def ivory_group_botanical(width, height, profile, stroke):
+    # Matching bouquets at opposite corners, related by a half turn.
+    stems = path("M0 104 C19 86 37 69 56 50 C79 35 105 31 132 15 "
+                 "M56 50 Q88 73 116 68", stroke, 1.8)
+    leaves = ''.join(leaf(x, y, scale, angle, stroke) for x,y,scale,angle in [
+        (20, 85, .58, -30), (37, 68, .50, -86),
+        (80, 36, .48, 20), (101, 29, .40, 82),
+        (93, 69, .47, 106), (116, 68, .40, 71),
+    ])
+    blooms = blossom(*profile["mainBloom"], stroke) + blossom(*profile["secondaryBloom"], stroke)
+    bouquet = stems + leaves + blooms
+    margin, top = profile["marginX"], profile["top"]
+    return (f'<g id="ivory-group-botanicals">'
+            f'<g transform="translate({margin} {top})">{bouquet}</g>'
+            f'<g transform="translate({width-margin} {height-top}) rotate(180)">{bouquet}</g>'
+            '</g>')
+
+
 def ivory_strip_botanical(stroke):
     # Leave space for the centered crest and the long recipient line on the narrow sheet.
     stems = path("M23 138 C34 112 44 88 66 73 Q85 58 113 53 "
@@ -188,6 +206,8 @@ def frame_svg(theme, layout):
             parts.append(f'<g transform="translate({edge} {top}) rotate(90)">{band}</g>')
         for x in (W*.055,W*.815):
             parts.append(woven_border(x,top*.53,W*.13,19*u,border))
+    elif theme == "gading-bunga-raya" and group:
+        parts.append(ivory_group_botanical(W, H, profile["ivoryBotanical"], border))
     elif theme == "gading-bunga-raya" and strip:
         parts.append(ivory_strip_botanical(border))
     elif theme == "gading-bunga-raya":

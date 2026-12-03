@@ -11,6 +11,7 @@
       "footer": { "label": [48, 31, 3], "title": [80, 113, 183], "divider": [221, 124, 3, 8, 5], "recipient": [272, 48], "date": [318, 28, 2.5] }
     },
     "group": {
+      "ivoryBotanical": { "arrangement": "diagonal", "marginX": 24, "top": 14, "mainBloom": [56, 50, 0.58], "secondaryBloom": [122, 25, 0.28] },
       "header": { "centerY": 75.6, "crestHeight": 82.6, "gap": 33.333333, "schoolSize": 56, "tracking": 0.666667 },
       "footer": { "label": [59.64, 30, 3.333333], "title": [84.35, 150.52], "details": [1080, 31.111111, 184.6, 36.92, 2.222222], "recipient": [218.68, 46], "date": [218.68, 32, 1.555556] }
     },
