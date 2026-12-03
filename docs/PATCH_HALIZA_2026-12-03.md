@@ -90,3 +90,13 @@ Semakan bebas awal menemui dua kes tambahan: panel pemulihan terpotong dalam str
 ## Binaan untuk penerbitan
 
 Versi JavaScript akhir ialah `assets/index-BPXUNLvn.js`, CSS `assets/index-xC8dBUGV.css`. Service worker binaan menggunakan `haliza-photobooth-index-BPXUNLvn.js`, menggantikan cache versi asal. `dist/` dijana daripada sumber dan tidak dijejak Git. Workflow [GitHub Pages](https://github.com/alifamzarsandbox/photobooth-haliza/actions/workflows/deploy.yml) membina semula sumber apabila perubahan diterbitkan ke `main`.
+
+## Penerbitan disahkan
+
+Patch `8a51bfd` diterbitkan ke `main`. [Build dan deployment GitHub Pages berjaya](https://github.com/alifamzarsandbox/photobooth-haliza/actions/runs/47023945873). Pada 3 Disember 2026, semakan HTTP laman langsung mengesahkan HTML merujuk versi di atas. Kandungan JavaScript, CSS, service worker, konfigurasi runtime dan kesemua sembilan WebP sepadan dengan binaan tempatan yang diuji. Perbandingan teks service worker/config menormalkan CRLF kepada LF; aset lain dibandingkan terus sebagai bait. [Cap hash pengesahan](patch-evidence/live-hashes.json) disimpan bersama bukti.
+
+Ujian pada laman langsung turut selesai dengan **23/23 lulus**, kod keluar 0:
+
+```powershell
+npm run test:regressions -- https://alifamzarsandbox.github.io/photobooth-haliza/
+```

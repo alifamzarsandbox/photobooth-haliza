@@ -27,3 +27,5 @@ Ujian membuka fail sebenar yang dihantar oleh butang Save Photo, menyemak pengep
 ## Binaan akhir
 
 `npm run test:regressions` dijalankan semula oleh agen utama terhadap `index-BPXUNLvn.js`: **23/23 lulus**, kod keluar 0. Ini merangkumi kedua-dua butang pemulihan pada 360 × 640 melalui tetikus dan sentuhan emulasi, JPEG selepas nyahkod lewat, pengisian slot kosong secara melingkar, penolakan pengekodan terdahulu serta kiraan menggunakan jam terkawal. Tiada ralat halaman dikesan.
+
+Selepas penerbitan, `npm run test:regressions -- https://alifamzarsandbox.github.io/photobooth-haliza/` turut menghasilkan **23/23 lulus**, kod keluar 0. Pemeriksaan URL langsung menggunakan pelayar sebenar dengan service worker dimatikan dalam konteks ujian supaya sumber yang diterbitkan diuji terus.

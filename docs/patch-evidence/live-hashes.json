@@ -1,0 +1,73 @@
+{
+  "url": "https://alifamzarsandbox.github.io/photobooth-haliza/",
+  "commit": "8a51bfdf8e92a430253b70f878725be8b2489654",
+  "verifiedAt": "2026-12-03T02:59:23.582Z",
+  "build": "index-BPXUNLvn.js",
+  "results": [
+    {
+      "file": "assets/index-BPXUNLvn.js",
+      "sha256": "6de0bf54f171c70f884522180a286cd1907566baf5cee11f5ee7647cb9274919",
+      "matched": true
+    },
+    {
+      "file": "assets/index-xC8dBUGV.css",
+      "sha256": "cf9237d5fc68eb0d05b5eb099377613954265c94ea0dbf3c7d249ee4867990af",
+      "matched": true
+    },
+    {
+      "file": "sw.js",
+      "sha256": "c8f5bf081efae89c91b4318309495ae79c650111577bdfa9e348e5051d067062",
+      "matched": true
+    },
+    {
+      "file": "config.js",
+      "sha256": "da388ed8f2320fae4349b8bde3e7d78aa8368dcc7e9070385bcfda63fc03237c",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/gading-bunga-raya-group.webp",
+      "sha256": "8d6b6d911bcad7e7dabd0d04c9e7293c439bdce1a8af0d4da0f9f199e0d1494f",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/gading-bunga-raya-portrait.webp",
+      "sha256": "32a633d36493d3c2c37bcbccef1db29b22479c585bfe59a6c0a711a4b03a8a05",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/gading-bunga-raya-strip.webp",
+      "sha256": "e497cad45534d8299a5d1859b09d63aad665e0924205afc5c6f1f0d58e565c3a",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/hitam-songket-group.webp",
+      "sha256": "468180586fde64c3819340d4c408c7f70b4594215088a8febb26a52eb5944113",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/hitam-songket-portrait.webp",
+      "sha256": "637d39d87b745083ef69c5fb223cdfc30b87a2cf78d780b2d1e40340f87d5d15",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/hitam-songket-strip.webp",
+      "sha256": "93cd06bdb6ea3f9fb4d2008c73bb644d77478aaffd38f4e1141a1c38b270758d",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/marun-floral-group.webp",
+      "sha256": "125d04a3c57d2007c5ca9e5724dc8c4464b246ede8ec79664c9c3a3d08351029",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/marun-floral-portrait.webp",
+      "sha256": "ab4a99d6980aa4d09042aca5c5802513047afaf8838f69dfc470251fd3545c65",
+      "matched": true
+    },
+    {
+      "file": "assets/frames/marun-floral-strip.webp",
+      "sha256": "6b63569fb50bf39e52e0a218e98788e0e933da9a6a89ea658e76794e89204ee6",
+      "matched": true
+    }
+  ]
+}

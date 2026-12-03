@@ -21,7 +21,7 @@
 - [x] Build produksi dan jalankan npm run test:e2e serta regresi baharu pada /photobooth-haliza/.
 - [x] Simpan sembilan JPEG sebenar, helaian 3×3 dan sebelum/selepas serta bukti telefon 390×844 dan 360×640.
 - [x] Semakan bebas kod dan aset; tangani penemuan penting.
-- [ ] Commit fail patch yang khusus, terbitkan melalui main/GitHub Pages dan sahkan hash versi langsung serta status deployment.
+- [x] Commit fail patch yang khusus, terbitkan melalui main/GitHub Pages dan sahkan hash versi langsung serta status deployment.
 
 ## Fokus semakan
 - Fail galeri/render lama yang siap selepas sesi ditutup mesti dibuang.
