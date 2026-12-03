@@ -22,6 +22,16 @@ export function isIOSDevice() {
   );
 }
 
+function stopTracks(stream) {
+  stream?.getTracks().forEach((track) => {
+    try {
+      track.stop();
+    } catch {
+      // Continue stopping any remaining tracks.
+    }
+  });
+}
+
 export class CameraController {
   constructor(videoEl) {
     this.videoEl = videoEl;
@@ -30,18 +40,13 @@ export class CameraController {
     this.isActive = false;
     this.isFrontCamera = true;
     this.deviceCount = 1;
+    this.request = null;
   }
 
   stop() {
-    if (this.stream) {
-      this.stream.getTracks().forEach((track) => {
-        try {
-          track.stop();
-        } catch {
-          // ignore
-        }
-      });
-    }
+    this.request?.abort();
+    this.request = null;
+    stopTracks(this.stream);
     this.stream = null;
     this.isActive = false;
     if (this.videoEl) {
@@ -53,6 +58,8 @@ export class CameraController {
 
   async start(facingMode = this.facingMode) {
     this.stop();
+    this.request = new AbortController();
+    const { signal } = this.request;
     this.facingMode = facingMode;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -86,20 +93,26 @@ export class CameraController {
     ];
 
     let lastError = null;
+    let stream = null;
     for (const constraints of constraintChain) {
       try {
-        this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
         break;
       } catch (err) {
+        if (signal.aborted) return { ok: false, cancelled: true };
         lastError = err;
-        this.stream = null;
         if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
           break;
         }
       }
     }
 
-    if (!this.stream) {
+    if (signal.aborted) {
+      if (stream !== this.stream) stopTracks(stream);
+      return { ok: false, cancelled: true };
+    }
+
+    if (!stream) {
       const name = lastError?.name || 'UnknownError';
       let reason = 'unavailable';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
@@ -117,53 +130,58 @@ export class CameraController {
       };
     }
 
-    this.videoEl.srcObject = this.stream;
+    this.stream = stream;
+    this.videoEl.srcObject = stream;
     this.videoEl.setAttribute('playsinline', '');
     this.videoEl.muted = true;
 
-    const track = this.stream.getVideoTracks()[0];
+    const track = stream.getVideoTracks()[0];
     const settings = track && typeof track.getSettings === 'function' ? track.getSettings() : {};
-    this.isFrontCamera = settings.facingMode
+    const isFrontCamera = settings.facingMode
       ? settings.facingMode === 'user'
       : facingMode === 'user';
 
     // Enumerate cameras to check if flip is meaningful
+    let deviceCount = 1;
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
-      this.deviceCount = devices.filter((d) => d.kind === 'videoinput').length;
+      deviceCount = devices.filter((d) => d.kind === 'videoinput').length;
     } catch {
-      this.deviceCount = 1;
+      // Continue with the default when enumeration is unavailable.
     }
+    if (signal.aborted) return { ok: false, cancelled: true };
 
     try {
       await this.videoEl.play();
     } catch {
       // Autoplay attribute handles playback if gesture already happened
     }
+    if (signal.aborted) return { ok: false, cancelled: true };
 
     // Wait for real video dimensions (robust against slower cold camera starts)
-    await new Promise((resolve) => {
-      if (this.videoEl.videoWidth > 0) {
-        resolve();
-        return;
-      }
-      const onReady = () => {
-        if (this.videoEl.videoWidth > 0) {
+    if (!this.videoEl.videoWidth) {
+      await new Promise((resolve) => {
+        const onReady = () => {
+          if (this.videoEl.videoWidth) finish();
+        };
+        const finish = () => {
+          clearTimeout(timer);
           this.videoEl.removeEventListener('loadedmetadata', onReady);
           this.videoEl.removeEventListener('playing', onReady);
+          signal.removeEventListener('abort', finish);
           resolve();
-        }
-      };
-      this.videoEl.addEventListener('loadedmetadata', onReady);
-      this.videoEl.addEventListener('playing', onReady);
-      setTimeout(() => {
-        this.videoEl.removeEventListener('loadedmetadata', onReady);
-        this.videoEl.removeEventListener('playing', onReady);
-        resolve();
-      }, 3000);
-    });
+        };
+        const timer = setTimeout(finish, 3000);
+        this.videoEl.addEventListener('loadedmetadata', onReady);
+        this.videoEl.addEventListener('playing', onReady);
+        signal.addEventListener('abort', finish, { once: true });
+      });
+    }
+    if (signal.aborted) return { ok: false, cancelled: true };
 
-    this.isActive = Boolean(this.stream && this.stream.active);
+    this.isFrontCamera = isFrontCamera;
+    this.deviceCount = deviceCount;
+    this.isActive = stream.active;
     return {
       ok: true,
       isFrontCamera: this.isFrontCamera,

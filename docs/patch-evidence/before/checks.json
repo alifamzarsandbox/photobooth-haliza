@@ -1,0 +1,50 @@
+[
+  "hitam-songket/portrait: 1080×1350, preview = downloaded JPEG",
+  "gading-bunga-raya/portrait: 1080×1350, preview = downloaded JPEG",
+  "marun-floral/portrait: 1080×1350, preview = downloaded JPEG",
+  "hitam-songket/group: 1800×1200, preview = downloaded JPEG",
+  "gading-bunga-raya/group: 1800×1200, preview = downloaded JPEG",
+  "marun-floral/group: 1800×1200, preview = downloaded JPEG",
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "metrics": {
+      "hudBottom": 162.640625,
+      "frameTop": 136.34375,
+      "frameBottom": 695.34375,
+      "viewport": 900,
+      "overflow": false
+    }
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "hudBottom": 162.640625,
+      "frameTop": 136.34375,
+      "frameBottom": 639.34375,
+      "viewport": 844,
+      "overflow": false
+    }
+  },
+  {
+    "viewport": {
+      "width": 360,
+      "height": 640
+    },
+    "metrics": {
+      "hudBottom": 162.640625,
+      "frameTop": 136.34375,
+      "frameBottom": 435.34375,
+      "viewport": 640,
+      "overflow": false
+    }
+  },
+  "hitam-songket/strip: 760×2240, preview = downloaded JPEG",
+  "gading-bunga-raya/strip: 760×2240, preview = downloaded JPEG",
+  "marun-floral/strip: 760×2240, preview = downloaded JPEG"
+]

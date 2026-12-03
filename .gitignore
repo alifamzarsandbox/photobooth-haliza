@@ -11,6 +11,7 @@ promo/sksj-2026-photobooth-poster.*
 .DS_Store
 Thumbs.db
 *.log
+__pycache__/
 
 # Keep the supplied reference artwork local.
 samplehaliza.png

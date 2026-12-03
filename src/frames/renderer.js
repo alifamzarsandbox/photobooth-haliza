@@ -5,10 +5,15 @@
  */
 
 import { getLayout } from './layouts.js';
-import { getCollection } from './collections.js';
+import { getCollection, traceRoundedRect } from './collections.js';
+import artwork from './artwork.json';
+
+export { traceRoundedRect } from './collections.js';
 
 const frameImgCache = new Map();
 const paperCache = { paper: null };
+let schoolCrest = null;
+let schoolCrestPromise = null;
 
 function loadImageSafe(url) {
   return new Promise((resolve) => {
@@ -22,6 +27,14 @@ function loadImageSafe(url) {
     img.onerror = () => resolve(null);
     img.src = url;
   });
+}
+
+function ensureSchoolCrest() {
+  schoolCrestPromise ??= loadImageSafe(`./assets/${artwork.crest}`).then((img) => {
+    schoolCrest = img;
+    return img;
+  });
+  return schoolCrestPromise;
 }
 
 export function getFrameOverlayUrl(collectionId, layoutId) {
@@ -59,27 +72,13 @@ export function ensureFrameAssets(branding) {
     ['marun-floral', 'photostrip-3'],
   ];
   preloadPromise = Promise.all([
+    ensureSchoolCrest(),
     loadImageSafe(branding?.paperTextureUrl).then((img) => {
       paperCache.paper = img;
     }),
     ...pairs.map(([c, l]) => ensureArtcraftFrame(c, l)),
   ]);
   return preloadPromise;
-}
-
-export function traceRoundedRect(ctx, x, y, w, h, r = 0) {
-  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.lineTo(x + w - rad, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-  ctx.lineTo(x + w, y + h - rad);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-  ctx.lineTo(x + rad, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-  ctx.lineTo(x, y + rad);
-  ctx.quadraticCurveTo(x, y, x + rad, y);
-  ctx.closePath();
 }
 
 export function computePhotoDrawRect(boxW, boxH, srcW, srcH, transform = {}) {
@@ -158,8 +157,13 @@ export function renderLiveFrameOverlay(
   if (!artImg) {
     // Load asynchronously and trigger repaint once ready; draw clean fallback meantime
     ensureArtcraftFrame(collectionId, layoutId).then((loaded) => {
-      if (loaded) onFrameReady();
+      if (loaded) onFrameReady?.();
     });
+    if (!schoolCrest) {
+      ensureSchoolCrest().then((loaded) => {
+        if (loaded) onFrameReady?.();
+      });
+    }
     collection.drawBackground(ctx, W, H, paperCache);
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
@@ -167,8 +171,6 @@ export function renderLiveFrameOverlay(
     traceRoundedRect(ctx, liveSlot.x, liveSlot.y, liveSlot.w, liveSlot.h, liveSlot.r || 0);
     ctx.fill();
     ctx.restore();
-    collection.drawOverlay(ctx, W, H, slots, event, layout, paperCache);
-    return;
   }
 
   // 1. In strip mode, render already-captured shots & calm numbered placeholders for upcoming slots
@@ -194,7 +196,11 @@ export function renderLiveFrameOverlay(
   }
 
   // 2. Composite our crisp ArtCraft VectorCraft transparent RGBA WebP overlay on top!
-  ctx.drawImage(artImg, 0, 0, W, H);
+  if (artImg) {
+    ctx.drawImage(artImg, 0, 0, W, H);
+  } else {
+    collection.drawOverlay(ctx, W, H, event, layout, schoolCrest);
+  }
 }
 
 export async function composeFinalCanvas({ collectionId, layoutId, event, branding, shots }) {
@@ -221,12 +227,7 @@ export async function composeFinalCanvas({ collectionId, layoutId, event, brandi
   const slots = layout.getSlots(W, H, collection.id);
 
   // Clean base canvas matte
-  ctx.fillStyle =
-    collection.id === 'gading-bunga-raya'
-      ? '#F5EBDC'
-      : collection.id === 'marun-floral'
-        ? '#510c21'
-        : '#0B0C0E';
+  ctx.fillStyle = artwork.palettes[collection.id].dark;
   ctx.fillRect(0, 0, W, H);
 
   if (!artImg) {
@@ -251,7 +252,7 @@ export async function composeFinalCanvas({ collectionId, layoutId, event, brandi
   if (artImg) {
     ctx.drawImage(artImg, 0, 0, W, H);
   } else {
-    collection.drawOverlay(ctx, W, H, slots, event, layout, paperCache);
+    collection.drawOverlay(ctx, W, H, event, layout, schoolCrest);
   }
 
   return { canvas, width: W, height: H, collection, layout };

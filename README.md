@@ -8,6 +8,8 @@ Photobooth Majlis Persaraan Pn. Haliza binti Kamaruzaman, Sekolah Kebangsaan Sub
 
 Gunakan Node.js 20 atau lebih baharu. Jalankan `npm ci`, kemudian `npm run dev`. Gunakan `npm run build` untuk menghasilkan laman statik dalam `dist/`. Ujian `npm run test:e2e` menggunakan Google Chrome pada Windows.
 
+Selepas build, jalankan `npm run test:regressions` untuk semakan sesi, kamera, pembatalan dan kawalan. `npm run test:visuals` menyimpan sembilan JPEG sebenar, menyemak padanan pratonton/eksport, potongan kamera, studio telefon dan eksport galeri luar talian. `python tools/build_patch_evidence.py` membina helaian perbandingan dalam `docs/patch-evidence/`. Butiran keputusan patch terdapat dalam [laporan 3 Disember 2026](docs/PATCH_HALIZA_2026-12-03.md).
+
 Butiran majlis dan pilihan Google Drive berada dalam `public/config.js`. Butiran mengikut jemputan Srikandi Sejati untuk Jumaat, 4 Disember 2026, 2.30 petang di SK Subang Jaya. Simpanan foto pada peranti berfungsi tanpa Google Drive.
 
 ## Aset majlis

@@ -16,7 +16,9 @@ export function attachPanZoomGestures(element, { getState, onChange }) {
   }
 
   function onPointerDown(e) {
-    if (e.button && e.button !== 0) return;
+    if (e.button !== 0 || (e.target instanceof Element && e.target.closest(
+      'button, input, select, textarea, a[href], label, summary, [contenteditable]'
+    ))) return;
     element.setPointerCapture?.(e.pointerId);
     pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
 
@@ -55,7 +57,7 @@ export function attachPanZoomGestures(element, { getState, onChange }) {
   }
 
   function onPointerUp(e) {
-    pointers.delete(e.pointerId);
+    if (!pointers.delete(e.pointerId)) return;
     if (pointers.size === 1) {
       const [rem] = [...pointers.values()];
       lastSingle = { x: rem.clientX, y: rem.clientY };
@@ -78,6 +80,7 @@ export function attachPanZoomGestures(element, { getState, onChange }) {
   element.addEventListener('pointermove', onPointerMove);
   element.addEventListener('pointerup', onPointerUp);
   element.addEventListener('pointercancel', onPointerUp);
+  element.addEventListener('lostpointercapture', onPointerUp);
   element.addEventListener('wheel', onWheel, { passive: false });
 
   return () => {
@@ -85,6 +88,7 @@ export function attachPanZoomGestures(element, { getState, onChange }) {
     element.removeEventListener('pointermove', onPointerMove);
     element.removeEventListener('pointerup', onPointerUp);
     element.removeEventListener('pointercancel', onPointerUp);
+    element.removeEventListener('lostpointercapture', onPointerUp);
     element.removeEventListener('wheel', onWheel);
   };
 }

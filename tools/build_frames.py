@@ -8,31 +8,37 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "public/assets"
 MASTERS = ROOT / "artcraft"
 CLI = Path(os.getenv("ProgramFiles", "C:/Program Files")) / "ArtCraft/VectorCraft/vectorcraft-cli.exe"
 LAYOUTS = json.loads((ROOT / "src/frames/geometry.json").read_text())
-THEMES = {
-    "hitam-songket": ("#19150e", "#060504", "#f4e9cd", "#e0c078", "#896831"),
-    "gading-bunga-raya": ("#fff8e6", "#e5cfaa", "#452b29", "#654026", "#ad8250"),
-    "marun-floral": ("#591a31", "#270a19", "#ffecd7", "#f0cb87", "#a3664a"),
-}
+ARTWORK = json.loads((ROOT / "src/frames/artwork.json").read_text())
+THEMES = ARTWORK["palettes"]
+CREST = ARTWORK["crest"]
+with Image.open(ASSETS / CREST) as image:
+    CREST_RATIO = image.width / image.height
 
 
 @cache
-def embedded(file):
-    im = Image.open(ASSETS / file).convert("RGBA")
+def embedded(file, tint=None):
+    with Image.open(ASSETS / file) as image:
+        im = image.convert("RGBA")
     im.thumbnail((520, 520), Image.Resampling.LANCZOS)
+    if tint:
+        luminance = im.convert("L")
+        alpha = ImageChops.multiply(im.getchannel("A"), luminance)
+        im = Image.new("RGBA", im.size, ImageColor.getrgb(tint))
+        im.putalpha(alpha)
     out = BytesIO()
     im.save(out, "PNG")
     return base64.b64encode(out.getvalue()).decode("ascii")
 
 
-def picture(file, x, y, w, h):
-    return f'<image x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" xlink:href="data:image/png;base64,{embedded(file)}"/>'
+def picture(file, x, y, w, h, tint=None):
+    return f'<image x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" xlink:href="data:image/png;base64,{embedded(file, tint)}"/>'
 
 
 def path(d, color, weight=1):
@@ -68,6 +74,42 @@ def sprig(x, y, scale, angle, stroke):
     return f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">{stem}{"".join(leaves)}</g>'
 
 
+def leaf(x, y, scale, angle, stroke):
+    outline = path("M0 0 C-13 -12 -13 -26 0 -48 C12 -31 16 -17 0 0 Z", stroke, 1.8)
+    vein = path("M0 0 Q5 -24 0 -48 M3 -19 L-5 -26 M3 -26 L8 -34", stroke, 1.15)
+    return f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">{outline}{vein}</g>'
+
+
+def ivory_group_botanical(stroke):
+    # The main stem grows upward from the bottom-right rule and links both blooms.
+    stems = path("M1754 1166 C1746 1149 1742 1138 1732 1126 C1713 1103 1693 1087 1672 1083 "
+                 "M1732 1126 C1695 1149 1651 1154 1615 1134 "
+                 "M1743 1142 C1754 1130 1759 1110 1747 1091", stroke, 2.2)
+    leaves = ''.join(leaf(x, y, scale, angle, stroke) for x,y,scale,angle in [
+        (1747, 1091, .76, -21), (1710, 1103, .94, 20), (1721, 1114, .78, -84),
+        (1695, 1143, .91, -55), (1660, 1148, .78, -117), (1638, 1144, .76, -146),
+    ])
+    blooms = blossom(1672, 1083, .88, stroke) + blossom(1615, 1134, .39, stroke)
+    accent_stroke = "#bb9871"
+    accent = path("M35 85 C55 66 90 61 119 44", accent_stroke, 1.6)
+    accent += leaf(74, 65, .66, -10, accent_stroke)
+    accent += leaf(96, 56, .59, 106, accent_stroke)
+    accent += leaf(119, 44, .52, 62, accent_stroke)
+    return f'<g id="hibiscus-corner">{stems}{leaves}{blooms}</g><g id="opposite-sprig">{accent}</g>'
+
+
+def ivory_strip_botanical(stroke):
+    # Leave space for the centered crest and the long recipient line on the narrow sheet.
+    stems = path("M23 138 C34 112 44 88 66 73 Q85 58 113 53 "
+                 "M743 2216 C732 2193 714 2160 695 2147 M723 2178 Q738 2169 741 2149", stroke, 2)
+    leaves = ''.join(leaf(x, y, scale, angle, stroke) for x,y,scale,angle in [
+        (46, 96, .70, -62), (81, 64, .74, 42), (107, 55, .52, 62),
+        (733, 2195, .75, -117), (717, 2169, .61, 19), (739, 2157, .50, -11),
+    ])
+    blooms = blossom(66, 73, .55, stroke) + blossom(695, 2147, .57, stroke)
+    return f'<g id="hibiscus-corners">{stems}{leaves}{blooms}</g>'
+
+
 def woven_border(x,y,w,step,ink):
     pieces = []
     for i in range(int(w/step)):
@@ -78,9 +120,54 @@ def woven_border(x,y,w,step,ink):
     return ''.join(pieces)
 
 
+def school_signature(center_x, header, group, detail, border):
+    lines = ("SK Subang Jaya",) if group else ("SEKOLAH", "KEBANGSAAN", "SUBANG JAYA")
+    size, tracking = header["schoolSize"], header["tracking"]
+    center_y, crest_h, gap = header["centerY"], header["crestHeight"], header["gap"]
+    crest_w = crest_h * CREST_RATIO
+    font = ImageFont.truetype("pala.ttf", size)
+    line_w = max(font.getlength(line) + tracking * (len(line)-1) for line in lines)
+    crest_x = center_x - (crest_w + gap + line_w)/2
+    text_x = crest_x + crest_w + gap
+    rule_x = text_x - gap/2
+    rule_h = crest_h * .36
+    baseline = center_y + size * (.24 if group else .32)
+    return [
+        picture(CREST, crest_x, center_y-crest_h/2, crest_w, crest_h),
+        path(f"M{rule_x},{center_y-rule_h} V{center_y+rule_h}", border, 1.8),
+        *(lettering(text_x, baseline+(row-(len(lines)-1)/2)*size*1.08, name,
+                    "Palatino Linotype", size, detail, tracking, anchor="start")
+          for row, name in enumerate(lines)),
+    ]
+
+
+def dedication(center_x, top, footer, group, ink, detail, accent):
+    label_y, label_size, label_tracking = footer["label"]
+    title_size, *title_baselines = footer["title"]
+    titles = ("Selaut Kasih, Selangit Kenangan",) if group else ("Selaut Kasih,", "Selangit Kenangan")
+    rule_y, rule_half, weight, diamond_x, diamond_y = footer["divider"]
+    rule_y += top
+    name_y, name_size = footer["recipient"]
+    date_y, date_size, date_tracking = footer["date"]
+    c, y = center_x, rule_y
+    clearance = diamond_x + 7
+    lines = path(f"M{c-rule_half},{y} H{c-clearance} M{c+clearance},{y} H{c+rule_half}", accent, weight)
+    diamond = f'<path d="M{c-diamond_x},{y} L{c},{y-diamond_y} {c+diamond_x},{y} {c},{y+diamond_y} Z" fill="{accent}"/>'
+    return [
+        lettering(c, top+label_y, "MAJLIS PERSARAAN", "Palatino Linotype", label_size, detail, label_tracking),
+        *(lettering(c, top+y, title, "Monotype Corsiva", title_size, ink)
+          for y, title in zip(title_baselines, titles, strict=True)),
+        f'<g id="title-divider">{lines}{diamond}</g>',
+        lettering(c, top+name_y, "Pn. Haliza binti Kamaruzaman", "Palatino Linotype", name_size, ink),
+        lettering(c, top+date_y, "4 DISEMBER 2026", "Palatino Linotype", date_size, detail, date_tracking),
+    ]
+
+
 def frame_svg(theme, layout):
     W,H,slots = LAYOUTS[layout]
-    light,dark,ink,gold,bronze = THEMES[theme]
+    palette = THEMES[theme]
+    light,dark,ink,detail,accent,border = (palette[key] for key in ("light", "dark", "ink", "detail", "accent", "border"))
+    profile = ARTWORK["layouts"][layout]
     c = W/2
     u = min(W,H)/1080
     top = slots[0][1]
@@ -96,78 +183,42 @@ def frame_svg(theme, layout):
     # Architectural outer rule echoes the shallow gold arch in the invitation.
     inset = 19*u
     arch = min(top*.62, W*.1)
-    parts.append(path(f'M{inset},{H-inset} V{inset+arch} Q{inset},{inset} {inset+arch},{inset} H{W-inset-arch} Q{W-inset},{inset} {W-inset},{inset+arch} V{H-inset} Z',bronze,2*u))
+    parts.append(path(f'M{inset},{H-inset} V{inset+arch} Q{inset},{inset} {inset+arch},{inset} H{W-inset-arch} Q{W-inset},{inset} {W-inset},{inset+arch} V{H-inset} Z',border,2*u))
     if theme == "hitam-songket":
         if not strip:
             for x in (W*.08, W*.66):
-                parts.append(woven_border(x,H-34*u,W*.26,22*u,bronze))
+                parts.append(woven_border(x,H-34*u,W*.26,22*u,border))
         else:
-            parts.append(woven_border(W*.08,H-34*u,W*.84,22*u,bronze))
+            parts.append(woven_border(W*.08,H-34*u,W*.84,22*u,border))
         # A narrow, continuous woven selvedge at the edges of the photo apertures.
         for edge in (27*u, W-27*u):
-            band = woven_border(0,0,bottom-top,23*u,bronze)
+            band = woven_border(0,0,bottom-top,23*u,border)
             parts.append(f'<g transform="translate({edge} {top}) rotate(90)">{band}</g>')
         for x in (W*.055,W*.815):
-            parts.append(woven_border(x,top*.53,W*.13,19*u,bronze))
-    if theme == "gading-bunga-raya":
-        # Constrain the upper sprig on the narrow strip so the crest and lettering stay clear.
-        corner_scale = min(top, W*.15) if strip else top
-        for sx,sy,k,angle in [(W*.062,top*.42,corner_scale*.009,71),(W*.075,top*.44,corner_scale*.006,163),(W*.95,H-foot*.19,foot*.0029,-54),(W*.94,H-foot*.205,foot*.0035,-9)]:
-            parts.append(sprig(sx,sy,k,angle,bronze))
-        for x,y,size in [(W*.072,top*.39,corner_scale*.0073),(W*.134,top*.33,corner_scale*.0034),(W*.91,H-foot*.25,foot*.003),(W*.86,H-foot*.12,foot*.0018)]:
-            parts.append(blossom(x,y,size,bronze))
-    if theme != "gading-bunga-raya":
-        size = min(W*.33,top*1.13)
-        parts.append(picture("ornaments/rose-tl.webp",0,0,size,size))
-        size = min(W*.34,foot*.80)
-        parts.append(picture("ornaments/rose-br.webp",W-size,H-size,size,size))
-    if theme == "marun-floral":
-        parts.append(picture("ornaments/butterfly.webp",W*.80,top*.15,top*.42,top*.40))
-        for i in range(3):
-            dx=i*9*u
-            parts.append(path(f'M{inset},{H-foot*.30+dx} Q{W*.10},{H-foot*.09+dx} {W*.25},{H-inset-dx}',bronze,1.6*u))
+            parts.append(woven_border(x,top*.53,W*.13,19*u,border))
+    elif theme == "gading-bunga-raya" and group:
+        parts.append(ivory_group_botanical(border))
+    elif theme == "gading-bunga-raya" and strip:
+        parts.append(ivory_strip_botanical(border))
+    elif theme == "gading-bunga-raya":
+        for sx,sy,k,angle in [(W*.062,top*.42,top*.009,71),(W*.075,top*.44,top*.006,163),(W*.95,H-foot*.19,foot*.0029,-54),(W*.94,H-foot*.205,foot*.0035,-9)]:
+            parts.append(sprig(sx,sy,k,angle,border))
+        for x,y,size in [(W*.072,top*.39,top*.0073),(W*.134,top*.33,top*.0034),(W*.91,H-foot*.25,foot*.003),(W*.86,H-foot*.12,foot*.0018)]:
+            parts.append(blossom(x,y,size,border))
+    if theme in ("hitam-songket", "marun-floral"):
+        # Keep the invitation's rose linework quiet against the burgundy silk.
+        tint = "#a37380" if theme == "marun-floral" else None
+        size = top * .88
+        parts.append(picture("ornaments/rose-tl.webp", 0, 0, size, size, tint))
+        size = min(W*.30, foot*.70)
+        parts.append(picture("ornaments/rose-br.webp", W-size, H-size, size, size, tint))
 
-    # The wide edition has room for a single, larger school signature.
-    crest = min(top*.59 if group else top*.62, W*.13)
-    school_size = top*.46 if group else min(top*.21, W*.047)
-    gap = 30*u
-    block = school_size*(7.0 if group else 7.5)
-    center_y = top*(.54 if group else .5)
-    emblem_x = c - (block+crest+gap)/2
-    text_x = emblem_x+crest+gap
-    parts.append(picture("icons/sksj-logo.png",emblem_x,center_y-crest*.50,crest,crest))
-    separator = text_x-gap/2
-    parts.append(path(f"M{separator},{center_y-top*.26} V{center_y+top*.26}",bronze,1.5*u))
-    school_lines = ("SK Subang Jaya",) if group else ("SEKOLAH", "KEBANGSAAN", "SUBANG JAYA")
-    baseline = center_y + school_size*(.25 if group else .34)
-    for row, name in enumerate(school_lines):
-        offset = (row - (len(school_lines)-1)/2)*school_size*1.12
-        parts.append(lettering(text_x, baseline+offset, name,
-                               "Palatino Linotype", school_size, gold, .6*u, anchor="start"))
+    parts.extend(school_signature(c, profile["header"], group, detail, border))
     for x,y,w,h,r in slots:
-        for gap,colour,weight in [(9*u,bronze,2*u),(4*u,gold,3*u)]:
+        for gap,colour,weight in [(9*u,border,2*u),(4*u,accent,3*u)]:
             parts.append(path(aperture(x-gap,y-gap,w+gap*2,h+gap*2,r+gap),colour,weight))
 
-    if group:
-        # Keep the two shorter details on a common baseline above the bottom ornament.
-        parts.append(lettering(c,bottom+foot*.21,"MAJLIS PERSARAAN","Palatino Linotype",foot*.125,gold,3*u))
-        parts.append(lettering(c,bottom+foot*.53,"Selaut Kasih, Selangit Kenangan","Monotype Corsiva",foot*.33,ink))
-        detail_y = bottom+foot*.77
-        divider_x = W*.60
-        parts.append(lettering(divider_x-28*u,detail_y,"Pn. Haliza binti Kamaruzaman",
-                               "Palatino Linotype",foot*.17,ink,anchor="end"))
-        parts.append(path(f"M{divider_x},{detail_y-foot*.12} v{foot*.13}",bronze,2*u))
-        parts.append(lettering(divider_x+28*u,detail_y,"4 DISEMBER 2026","Palatino Linotype",foot*.14,gold,1.4*u,anchor="start"))
-    else:
-        label, title, rule, name, date = (.16,.38,.635,.77,.88)
-        if theme == "hitam-songket" and layout == "portrait":
-            label, title, rule, name, date = (.145,.35,.60,.72,.837)
-        parts.append(lettering(c,bottom+foot*label,"MAJLIS PERSARAAN","Palatino Linotype",min(foot*.081,W*.029),gold,3*u))
-        parts.append(lettering(c,bottom+foot*title,"Selaut Kasih,","Monotype Corsiva",min(foot*.246,W*.114),ink))
-        parts.append(lettering(c,bottom+foot*(title+.195),"Selangit Kenangan","Monotype Corsiva",min(foot*.246,W*.114),ink))
-        parts.append(picture("ornaments/scroll-flourish.webp",c-W*.16,bottom+foot*(rule-.045),W*.32,foot*.09))
-        parts.append(lettering(c,bottom+foot*name,"Pn. Haliza binti Kamaruzaman","Palatino Linotype",min(foot*.139,W*.046),ink))
-        parts.append(lettering(c,bottom+foot*date,"4 DISEMBER 2026","Palatino Linotype",min(foot*.07,W*.025),gold,2.5*u))
+    parts.extend(dedication(c, bottom, profile["footer"], group, ink, detail, accent))
     parts.append('</svg>')
     return '\n'.join(parts)
 

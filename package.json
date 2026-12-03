@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "test:e2e": "node tools/verify-e2e.mjs"
+    "test:e2e": "node tools/verify-e2e.mjs",
+    "test:regressions": "node tools/verify-regressions.mjs",
+    "test:visuals": "node tools/verify-visuals.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.51.0",

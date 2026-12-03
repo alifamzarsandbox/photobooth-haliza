@@ -1,0 +1,22 @@
+{
+  "crest": "icons/sksj-logo.png",
+  "palettes": {
+    "hitam-songket": { "light": "#19150e", "dark": "#060504", "ink": "#f4e9cd", "detail": "#e0c078", "accent": "#d9bb82", "border": "#896831" },
+    "gading-bunga-raya": { "light": "#fff8e6", "dark": "#e5cfaa", "ink": "#452b29", "detail": "#654026", "accent": "#82532c", "border": "#ad8250" },
+    "marun-floral": { "light": "#482231", "dark": "#29141e", "ink": "#f8ebd9", "detail": "#ead7c3", "accent": "#c4a37f", "border": "#a17a60" }
+  },
+  "layouts": {
+    "portrait": {
+      "header": { "centerY": 96, "crestHeight": 114, "gap": 23, "schoolSize": 37, "tracking": 0.6 },
+      "footer": { "label": [48, 31, 3], "title": [80, 113, 183], "divider": [221, 124, 3, 8, 5], "recipient": [272, 48], "date": [318, 28, 2.5] }
+    },
+    "group": {
+      "header": { "centerY": 70, "crestHeight": 88, "gap": 28, "schoolSize": 56, "tracking": 0.7 },
+      "footer": { "label": [43, 30, 3], "title": [84.35, 112], "divider": [154, 136, 3, 8, 5], "recipient": [210, 46], "date": [253, 32, 2.7] }
+    },
+    "strip": {
+      "header": { "centerY": 115, "crestHeight": 134, "gap": 26, "schoolSize": 39, "tracking": 0.6 },
+      "footer": { "label": [64, 28, 2.5], "title": [78, 147, 220], "divider": [268, 117, 4, 8, 6], "recipient": [329, 42], "date": [390, 28, 2.2] }
+    }
+  }
+}

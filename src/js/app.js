@@ -28,6 +28,7 @@ import { DriveUploader, getPendingQueueCount } from './driveUpload.js';
 import { attachPanZoomGestures } from './gestures.js';
 
 const $ = (id) => document.getElementById(id);
+const STRIP_SLOT_COUNT = 3;
 
 export function initPhotoboothApp() {
   const els = {
@@ -128,20 +129,21 @@ export function initPhotoboothApp() {
     stripShots: [],
     activeStripSlot: 0,
     replacingSingleSlotIndex: null,
-    isCapturing: false,
-    abortCapture: false,
+    capture: null,
 
     // Preview composition state
     shots: [],
     lastPreviewUrl: null,
     compositionSignature: '',
     currentSequence: '001',
-    isRenderingPreview: false,
-    renderQueued: false,
   };
 
   const camera = new CameraController(els.video);
   const uploader = new DriveUploader(CONFIG.googleDrive);
+  let viewId = 0;
+  let galleryRequest = 0;
+  let cameraRequest = 0;
+  let previewRender = null;
 
   /* ==========================================================================
      TOAST & BRANDING HYDRATION
@@ -199,6 +201,14 @@ export function initPhotoboothApp() {
      SCREEN NAVIGATION
      ========================================================================== */
   async function navigate(target) {
+    const nextView = ++viewId;
+    galleryRequest += 1;
+    previewRender = null;
+    if (state.lastPreviewUrl) {
+      URL.revokeObjectURL(state.lastPreviewUrl);
+      state.lastPreviewUrl = null;
+      els.previewImg.removeAttribute('src');
+    }
     state.screen = target;
     Object.entries(els.screens).forEach(([key, el]) => {
       el.classList.toggle('active', key === target);
@@ -206,14 +216,16 @@ export function initPhotoboothApp() {
 
     if (target === 'studio') {
       syncStudioUI();
-      requestAnimationFrame(() => fitStage());
-      await Promise.all([
-        ensureFrameAssets(CONFIG.branding).then(() => redrawLiveOverlay()),
-        initLiveCamera(),
-      ]);
+      requestAnimationFrame(() => {
+        if (viewId === nextView) fitStage();
+      });
+      ensureFrameAssets(CONFIG.branding).then(() => {
+        if (viewId === nextView) redrawLiveOverlay();
+      });
+      await initLiveCamera();
     } else {
       cancelActiveCapture();
-      camera.stop();
+      stopLiveCamera();
     }
 
     if (target === 'preview') {
@@ -222,6 +234,8 @@ export function initPhotoboothApp() {
     }
 
     if (target === 'landing') {
+      resetPhotoSession('single');
+      hideToast();
       refreshQueuePill();
     }
   }
@@ -229,11 +243,21 @@ export function initPhotoboothApp() {
   /* ==========================================================================
      CAMERA & LIVE VIEWFINDER GEOMETRY
      ========================================================================== */
-  async function initLiveCamera() {
+  function stopLiveCamera() {
+    cameraRequest += 1;
+    camera.stop();
+  }
+
+  async function initLiveCamera(switchFacing = false) {
+    if (state.screen !== 'studio') return;
+    const request = ++cameraRequest;
     els.cameraFallback.classList.add('hidden');
-    const res = await camera.start(camera.facingMode);
+    els.flipCamBtn.disabled = true;
+    const res = await (switchFacing ? camera.toggleFacing() : camera.start());
+    if (request !== cameraRequest || res.cancelled) return;
     if (!res.ok) {
       showCameraFallback(res);
+      if (switchFacing) showToast('Kamera gagal ditukar.', 'warn');
       return;
     }
     state.mirrorSelfie = res.isFrontCamera;
@@ -266,9 +290,15 @@ export function initPhotoboothApp() {
     const cs = getComputedStyle(wrap);
     const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const trayReserve = state.mode === 'strip' ? 74 : 0;
+    const isStrip = state.mode === 'strip';
+    const trayReserve = isStrip
+      ? els.stripTray.offsetHeight + parseFloat(getComputedStyle(els.stripTray).marginTop)
+      : 0;
+    const progressReserve = isStrip
+      ? els.stripProgressHud.offsetHeight + parseFloat(getComputedStyle(els.stripProgressHud).marginBottom)
+      : 0;
     const availW = Math.max(180, wrap.clientWidth - padX);
-    const availH = Math.max(200, wrap.clientHeight - padY - trayReserve);
+    const availH = Math.max(200, wrap.clientHeight - padY - trayReserve - progressReserve);
 
     const aspect = layout.width / layout.height;
     let w = availW;
@@ -351,7 +381,7 @@ export function initPhotoboothApp() {
       btn.setAttribute('aria-pressed', String(btn.dataset.orientChoice === state.layoutId));
     });
 
-    if (state.isCapturing) {
+    if (state.capture) {
       els.shutterCaption.textContent = 'Cancel';
     } else if (state.replacingSingleSlotIndex !== null) {
       els.shutterCaption.textContent = `Retake #${state.replacingSingleSlotIndex + 1}`;
@@ -365,7 +395,7 @@ export function initPhotoboothApp() {
   }
 
   function renderStripHudAndTray() {
-    const total = 3;
+    const total = STRIP_SLOT_COUNT;
     const capturedCount = state.stripShots.filter(Boolean).length;
 
     if (state.replacingSingleSlotIndex !== null) {
@@ -399,7 +429,7 @@ export function initPhotoboothApp() {
         slotBtn.textContent = String(i + 1);
       }
       slotBtn.addEventListener('click', () => {
-        if (state.isCapturing) return;
+        if (state.capture || state.replacingSingleSlotIndex !== null) return;
         state.activeStripSlot = i;
         syncStudioUI();
         fitStage();
@@ -407,7 +437,7 @@ export function initPhotoboothApp() {
       els.stripTray.appendChild(slotBtn);
     }
 
-    if (capturedCount === total && !state.isCapturing) {
+    if (capturedCount === total && !state.capture) {
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button';
       doneBtn.className = 'btn btn-primary';
@@ -420,19 +450,30 @@ export function initPhotoboothApp() {
     }
   }
 
-  function setMode(nextMode) {
-    if (state.isCapturing) return;
+  function resetPhotoSession(nextMode) {
+    galleryRequest += 1;
     state.mode = nextMode;
+    state.layoutId = nextMode === 'strip' ? 'photostrip-3' : state.lastSingleLayoutId;
     state.replacingSingleSlotIndex = null;
-    if (nextMode === 'strip') {
-      state.layoutId = 'photostrip-3';
-      state.stripShots = [];
-      state.activeStripSlot = 0;
-    } else {
-      state.layoutId = state.lastSingleLayoutId || 'portrait-4-5';
-    }
+    state.stripShots = [];
+    state.activeStripSlot = 0;
+    state.shots = [];
+    state.compositionSignature = '';
+    state.liveZoom = 1;
+    state.livePanX = 0;
+    state.livePanY = 0;
+  }
+
+  function setMode(nextMode) {
+    if (state.capture || state.mode === nextMode) return;
+    resetPhotoSession(nextMode);
     syncStudioUI();
     fitStage();
+  }
+
+  function getEmptyStripSlots(start) {
+    return Array.from({ length: STRIP_SLOT_COUNT }, (_, offset) => (start + offset) % STRIP_SLOT_COUNT)
+      .filter((index) => !state.stripShots[index]);
   }
 
   /* ==========================================================================
@@ -442,26 +483,24 @@ export function initPhotoboothApp() {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  async function runCountdown(seconds, subText = 'Smile!') {
+  async function runCountdown(capture, seconds, subText = 'Smile!') {
+    if (capture !== state.capture) return false;
     if (!seconds || seconds <= 0) return true;
     els.countdownSub.textContent = subText;
     els.countdownOverlay.classList.remove('hidden');
 
     for (let s = seconds; s >= 1; s--) {
-      if (state.abortCapture) {
-        els.countdownOverlay.classList.add('hidden');
-        return false;
-      }
       els.countdownNum.textContent = String(s);
       els.countdownNum.style.animation = 'none';
       void els.countdownNum.offsetWidth;
       els.countdownNum.style.animation = '';
       triggerHaptic(10, CONFIG.photobooth.enableHaptics);
       await waitMs(1000);
+      if (capture !== state.capture) return false;
     }
 
     els.countdownOverlay.classList.add('hidden');
-    return !state.abortCapture;
+    return true;
   }
 
   function fireShutterVisual() {
@@ -472,15 +511,15 @@ export function initPhotoboothApp() {
   }
 
   function cancelActiveCapture() {
-    state.abortCapture = true;
-    state.isCapturing = false;
+    if (!state.capture) return;
+    state.capture = null;
     els.countdownOverlay.classList.add('hidden');
     els.shutterBtn.classList.remove('counting');
     syncStudioUI();
   }
 
   async function handleShutterClick() {
-    if (state.isCapturing) {
+    if (state.capture) {
       cancelActiveCapture();
       showToast('Dibatalkan.');
       return;
@@ -491,15 +530,21 @@ export function initPhotoboothApp() {
       return;
     }
 
-    state.isCapturing = true;
-    state.abortCapture = false;
+    if (state.mode === 'strip' && state.replacingSingleSlotIndex === null &&
+        state.stripShots.filter(Boolean).length === STRIP_SLOT_COUNT) {
+      resetPhotoSession('strip');
+    } else {
+      galleryRequest += 1;
+    }
+    const capture = Symbol();
+    state.capture = capture;
     els.shutterBtn.classList.add('counting');
     syncStudioUI();
 
     try {
       if (state.mode === 'single') {
-        const ok = await runCountdown(state.countdownSec, 'Smile!');
-        if (!ok) return;
+        const ok = await runCountdown(capture, state.countdownSec);
+        if (!ok || capture !== state.capture) return;
         fireShutterVisual();
         const frameCanvas = camera.captureFrame();
         if (!frameCanvas) throw new Error('Foto gagal diambil.');
@@ -517,9 +562,9 @@ export function initPhotoboothApp() {
         ];
         state.currentSequence = nextPhotoSequence();
         await waitMs(180);
-        await navigate('preview');
+        if (capture === state.capture) await navigate('preview');
       } else {
-        const total = 3;
+        const total = STRIP_SLOT_COUNT;
 
         // Retaking a single specific photo in the 3-shot strip
         if (state.replacingSingleSlotIndex !== null) {
@@ -527,36 +572,32 @@ export function initPhotoboothApp() {
           state.activeStripSlot = idx;
           syncStudioUI();
           fitStage();
-          const ok = await runCountdown(state.countdownSec, `Photo ${idx + 1} of ${total}`);
-          if (!ok) return;
+          const ok = await runCountdown(capture, state.countdownSec, `Photo ${idx + 1} of ${total}`);
+          if (!ok || capture !== state.capture) return;
           fireShutterVisual();
           const cap = captureStripShot();
-          if (cap) {
-            state.stripShots[idx] = cap;
-            state.shots[idx] = { source: cap.source, transform: { ...cap.transform } };
-          }
-          state.replacingSingleSlotIndex = null;
+          if (!cap) throw new Error('Foto gagal diambil.');
           await waitMs(220);
-          await navigate('preview');
+          if (capture === state.capture) {
+            state.stripShots[idx] = cap;
+            await openStripPreview();
+          }
           return;
         }
 
-        // Full 3-shot automatic sequence
-        const startSlot = state.stripShots.length >= total ? 0 : state.activeStripSlot;
-        if (startSlot === 0 && state.stripShots.filter(Boolean).length === total) {
-          state.stripShots = [];
-        }
-
-        for (let i = startSlot; i < total; i++) {
-          if (state.abortCapture) return;
+        // Preserve existing shots, wrapping to any empty slots before the selected one.
+        const emptySlots = getEmptyStripSlots(state.activeStripSlot);
+        for (const [position, i] of emptySlots.entries()) {
+          if (capture !== state.capture) return;
           state.activeStripSlot = i;
           syncStudioUI();
           fitStage();
           const ok = await runCountdown(
-            i === startSlot ? state.countdownSec : CONFIG.photobooth.photostripGapSeconds || 3,
+            capture,
+            position === 0 ? state.countdownSec : CONFIG.photobooth.photostripGapSeconds || 3,
             `Pose ${i + 1} of ${total}`
           );
-          if (!ok) return;
+          if (!ok || capture !== state.capture) return;
           fireShutterVisual();
           const cap = captureStripShot();
           if (cap) {
@@ -567,16 +608,14 @@ export function initPhotoboothApp() {
           await waitMs(500);
         }
 
-        if (!state.abortCapture && state.stripShots.filter(Boolean).length === total) {
+        if (capture === state.capture && state.stripShots.filter(Boolean).length === total) {
           await openStripPreview();
         }
       }
     } catch (err) {
-      showToast(err?.message || 'Foto gagal diambil.', 'err');
+      if (capture === state.capture) showToast(err?.message || 'Foto gagal diambil.', 'err');
     } finally {
-      state.isCapturing = false;
-      els.shutterBtn.classList.remove('counting');
-      syncStudioUI();
+      if (capture === state.capture) cancelActiveCapture();
     }
   }
 
@@ -605,6 +644,7 @@ export function initPhotoboothApp() {
   }
 
   async function openStripPreview() {
+    state.replacingSingleSlotIndex = null;
     state.shots = state.stripShots.map((s) => ({
       source: s.source,
       transform: { ...s.transform },
@@ -617,37 +657,30 @@ export function initPhotoboothApp() {
   /* ==========================================================================
      GALLERY PHOTO UPLOAD
      ========================================================================== */
-  async function handleFileUpload(file) {
-    if (!file) return;
+  async function handleFileUpload(file, sourceScreen) {
+    if (!file || state.screen !== sourceScreen) return;
+    cancelActiveCapture();
+    const request = ++galleryRequest;
+    const isStrip = state.mode === 'strip' && sourceScreen === 'studio';
+    const idx = state.replacingSingleSlotIndex ?? state.activeStripSlot;
     try {
       showToast('Menyediakan foto...', 'default', 1600);
       const canvas = await loadOrientedImageFromFile(file, 3200);
+      if (request !== galleryRequest) return;
       const newShot = {
         source: canvas,
         transform: { zoom: 1, panX: 0, panY: 0, mirror: false },
       };
 
-      if (state.mode === 'strip' && state.screen === 'studio') {
-        const total = 3;
-        const idx =
-          state.replacingSingleSlotIndex !== null
-            ? state.replacingSingleSlotIndex
-            : state.activeStripSlot;
+      if (isStrip) {
         const thumbUrl = canvas.toDataURL('image/jpeg', 0.65);
         state.stripShots[idx] = { ...newShot, thumbUrl };
 
-        if (state.replacingSingleSlotIndex !== null) {
-          state.shots[idx] = newShot;
-          state.replacingSingleSlotIndex = null;
-          hideToast();
-          await navigate('preview');
-          return;
-        }
-
-        if (state.stripShots.filter(Boolean).length >= total) {
+        const emptySlots = getEmptyStripSlots(idx + 1);
+        if (!emptySlots.length) {
           await openStripPreview();
         } else {
-          state.activeStripSlot = Math.min(idx + 1, total - 1);
+          state.activeStripSlot = emptySlots[0];
           syncStudioUI();
           fitStage();
           showToast(`Photo ${idx + 1} added. Ready for photo ${state.activeStripSlot + 1}.`);
@@ -665,16 +698,26 @@ export function initPhotoboothApp() {
       hideToast();
       await navigate('preview');
     } catch (err) {
-      showToast(err?.message || 'Foto gagal dibuka.', 'err');
+      if (request === galleryRequest) showToast(err?.message || 'Foto gagal dibuka.', 'err');
     }
   }
 
   /* ==========================================================================
      PREVIEW, EXPORT & OPTIONAL DRIVE ARCHIVE
      ========================================================================== */
-  function computeSignature() {
-    const tr = JSON.stringify(state.shots.map((s) => s.transform));
-    return `${state.currentSequence}|${state.collectionId}|${state.layoutId}|${tr}`;
+  function getComposition() {
+    return {
+      collectionId: state.collectionId,
+      layoutId: state.layoutId,
+      event: CONFIG.event,
+      branding: CONFIG.branding,
+      shots: state.shots.map(({ source, transform }) => ({ source, transform: { ...transform } })),
+    };
+  }
+
+  function computeSignature(composition, sequence) {
+    const tr = JSON.stringify(composition.shots.map((shot) => shot.transform));
+    return `${sequence}|${composition.collectionId}|${composition.layoutId}|${tr}`;
   }
 
   function syncPreviewUI() {
@@ -732,53 +775,54 @@ export function initPhotoboothApp() {
   }
 
   async function schedulePreviewRender() {
-    if (state.isRenderingPreview) {
-      state.renderQueued = true;
+    if (state.screen !== 'preview') return;
+    if (previewRender) {
+      previewRender.queued = true;
       return;
     }
-    state.isRenderingPreview = true;
+    const render = { queued: false };
+    previewRender = render;
     try {
       do {
-        state.renderQueued = false;
-        const { canvas } = await composeFinalCanvas({
-          collectionId: state.collectionId,
-          layoutId: state.layoutId,
-          event: CONFIG.event,
-          branding: CONFIG.branding,
-          shots: state.shots,
-        });
-        state.compositionSignature = computeSignature();
-        const blob = await canvasToBlob(canvas, 'image/jpeg', CONFIG.photobooth.photoQuality);
-        const nextUrl = URL.createObjectURL(blob);
-        if (state.lastPreviewUrl) URL.revokeObjectURL(state.lastPreviewUrl);
-        state.lastPreviewUrl = nextUrl;
-        els.previewImg.src = nextUrl;
-        if (uploader.isConfigured()) syncMemoriesCardState();
-      } while (state.renderQueued);
-    } catch (err) {
-      showToast(err?.message || 'Pratonton gagal disediakan.', 'err');
+        render.queued = false;
+        try {
+          const composition = getComposition();
+          const signature = computeSignature(composition, state.currentSequence);
+          const { canvas } = await composeFinalCanvas(composition);
+          if (render !== previewRender) return;
+          if (render.queued) continue;
+          const blob = await canvasToBlob(canvas, 'image/jpeg', CONFIG.photobooth.photoQuality);
+          if (render !== previewRender) return;
+          if (render.queued) continue;
+          const nextUrl = URL.createObjectURL(blob);
+          if (state.lastPreviewUrl) URL.revokeObjectURL(state.lastPreviewUrl);
+          state.lastPreviewUrl = nextUrl;
+          state.compositionSignature = signature;
+          els.previewImg.src = nextUrl;
+          if (uploader.isConfigured()) syncMemoriesCardState();
+        } catch (err) {
+          if (render !== previewRender) return;
+          if (!render.queued) showToast(err?.message || 'Pratonton gagal disediakan.', 'err');
+        }
+      } while (render.queued);
     } finally {
-      state.isRenderingPreview = false;
+      if (render === previewRender) previewRender = null;
     }
   }
 
   async function buildFinalExportBlob() {
-    const { canvas, collection } = await composeFinalCanvas({
-      collectionId: state.collectionId,
-      layoutId: state.layoutId,
-      event: CONFIG.event,
-      branding: CONFIG.branding,
-      shots: state.shots,
-    });
+    const composition = getComposition();
+    const sequence = state.currentSequence;
+    const { canvas, collection } = await composeFinalCanvas(composition);
     const blob = await canvasToBlob(canvas, 'image/jpeg', CONFIG.photobooth.photoQuality);
     const filename = buildFilename({
       filePrefix: CONFIG.event.filePrefix,
       collectionSlug: collection.fileSlug,
-      layoutId: state.layoutId,
+      layoutId: composition.layoutId,
       mimeType: 'image/jpeg',
-      sequence: state.currentSequence,
+      sequence,
     });
-    return { blob, filename };
+    return { blob, filename, composition, signature: computeSignature(composition, sequence) };
   }
 
   async function handleSavePhoto() {
@@ -824,13 +868,13 @@ export function initPhotoboothApp() {
     els.memoriesStatus.dataset.tone = '';
 
     try {
-      const { blob, filename } = await buildFinalExportBlob();
+      const { blob, filename, composition, signature } = await buildFinalExportBlob();
       const res = await uploader.uploadConsentedPhoto({
         blob,
         filename,
-        signature: state.compositionSignature,
-        collectionId: state.collectionId,
-        layoutId: state.layoutId,
+        signature,
+        collectionId: composition.collectionId,
+        layoutId: composition.layoutId,
         onProgress: (pct) => {
           els.memoriesProgressBar.style.width = `${pct}%`;
         },
@@ -915,22 +959,17 @@ export function initPhotoboothApp() {
      ========================================================================== */
   // Landing
   els.enterBoothBtn.addEventListener('click', () => {
-    state.mode = 'single';
-    state.layoutId = state.lastSingleLayoutId || 'portrait-4-5';
+    resetPhotoSession('single');
     navigate('studio');
   });
 
   els.enterStripBtn.addEventListener('click', () => {
-    state.mode = 'strip';
-    state.layoutId = 'photostrip-3';
-    state.stripShots = [];
-    state.activeStripSlot = 0;
+    resetPhotoSession('strip');
     navigate('studio');
   });
 
   els.landingUploadInput.addEventListener('change', (e) => {
-    const f = e.target.files?.[0];
-    if (f) handleFileUpload(f);
+    handleFileUpload(e.target.files?.[0], 'landing');
     e.target.value = '';
   });
 
@@ -950,7 +989,7 @@ export function initPhotoboothApp() {
 
   document.querySelectorAll('[data-orient-choice]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (state.isCapturing) return;
+      if (state.capture) return;
       state.layoutId = btn.dataset.orientChoice;
       state.lastSingleLayoutId = state.layoutId;
       triggerHaptic(8, CONFIG.photobooth.enableHaptics);
@@ -961,25 +1000,12 @@ export function initPhotoboothApp() {
 
   els.shutterBtn.addEventListener('click', handleShutterClick);
 
-  els.flipCamBtn.addEventListener('click', async () => {
-    if (state.isCapturing) return;
-    els.flipCamBtn.disabled = true;
-    try {
-      const res = await camera.toggleFacing();
-      if (res.ok) {
-        state.mirrorSelfie = res.isFrontCamera;
-        layoutLiveVideo();
-      } else {
-        showToast('Kamera gagal ditukar.', 'warn');
-      }
-    } finally {
-      els.flipCamBtn.disabled = false;
-    }
+  els.flipCamBtn.addEventListener('click', () => {
+    if (!state.capture) initLiveCamera(true);
   });
 
   els.galleryInput.addEventListener('change', (e) => {
-    const f = e.target.files?.[0];
-    if (f) handleFileUpload(f);
+    handleFileUpload(e.target.files?.[0], 'studio');
     e.target.value = '';
   });
 
@@ -987,7 +1013,7 @@ export function initPhotoboothApp() {
   els.fallbackUploadBtn.addEventListener('click', () => els.galleryInput.click());
 
   // Gentle pinch-zoom & pan on live stage and preview (quietly available without cluttered sliders)
-  attachPanZoomGestures(els.stageBox, {
+  attachPanZoomGestures(els.stageWindow, {
     getState: () => ({ zoom: state.liveZoom, panX: state.livePanX, panY: state.livePanY }),
     onChange: (delta) => {
       if (delta.zoom !== undefined) state.liveZoom = delta.zoom;
@@ -1007,9 +1033,10 @@ export function initPhotoboothApp() {
       if (delta.panX !== undefined) shot.transform.panX = delta.panX;
       if (delta.panY !== undefined) shot.transform.panY = delta.panY;
       if (!previewGestureRaf) {
+        const view = viewId;
         previewGestureRaf = requestAnimationFrame(() => {
           previewGestureRaf = null;
-          schedulePreviewRender();
+          if (view === viewId) schedulePreviewRender();
         });
       }
     },
@@ -1018,11 +1045,7 @@ export function initPhotoboothApp() {
   // Preview
   els.previewBackBtn.addEventListener('click', () => navigate('studio'));
   els.previewRetakeBtn.addEventListener('click', () => {
-    state.replacingSingleSlotIndex = null;
-    if (state.mode === 'strip') {
-      state.stripShots = [];
-      state.activeStripSlot = 0;
-    }
+    resetPhotoSession(state.mode);
     navigate('studio');
   });
 
@@ -1059,7 +1082,8 @@ export function initPhotoboothApp() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      camera.stop();
+      cancelActiveCapture();
+      stopLiveCamera();
     } else if (state.screen === 'studio') {
       initLiveCamera();
     }
@@ -1067,14 +1091,17 @@ export function initPhotoboothApp() {
 
   window.addEventListener('pagehide', () => {
     cancelActiveCapture();
-    camera.stop();
+    stopLiveCamera();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (state.screen === 'studio' && e.code === 'Space' && document.activeElement?.tagName !== 'INPUT') {
-      e.preventDefault();
-      handleShutterClick();
-    }
+    if (state.screen !== 'studio' || e.code !== 'Space' || e.defaultPrevented ||
+        e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target instanceof Element && (e.target.isContentEditable || e.target.closest(
+      'button, input, select, textarea, a[href], summary, [role="button"], [role="tab"], [role="link"]'
+    ))) return;
+    e.preventDefault();
+    if (!e.repeat) handleShutterClick();
   });
 
   hydrateEventBranding();
