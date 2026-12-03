@@ -69,6 +69,24 @@ function drawDedication(ctx, center, start, footer, event, group, width, palette
     ctx.fillText(title, center, start + titleBaselines[index], width * .9);
   });
 
+  if (group) {
+    const [dividerX, gap, ruleTop, ruleHeight, ruleWeight] = footer.details;
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = ruleWeight;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(dividerX, start + ruleTop);
+    ctx.lineTo(dividerX, start + ruleTop + ruleHeight);
+    ctx.stroke();
+    ctx.textAlign = 'right';
+    setLettering(ctx, nameSize, serif, palette.ink);
+    ctx.fillText(event.tagline, dividerX - gap, start + nameY);
+    ctx.textAlign = 'left';
+    setLettering(ctx, dateSize, serif, palette.detail, dateTracking);
+    ctx.fillText(event.date.toUpperCase(), dividerX + gap, start + dateY);
+    return;
+  }
+
   const [ruleY, halfWidth, weight, diamondX, diamondY] = footer.divider;
   const y = start + ruleY;
   const clearance = diamondX + 7;

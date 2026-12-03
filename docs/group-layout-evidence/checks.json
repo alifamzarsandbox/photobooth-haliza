@@ -1,0 +1,74 @@
+[
+  "hitam-songket/portrait: 1080×1350, preview = downloaded JPEG",
+  "gading-bunga-raya/portrait: 1080×1350, preview = downloaded JPEG",
+  "marun-floral/portrait: 1080×1350, preview = downloaded JPEG",
+  "hitam-songket/group: 1800×1200, preview = downloaded JPEG",
+  "gading-bunga-raya/group: 1800×1200, preview = downloaded JPEG",
+  "marun-floral/group: 1800×1200, preview = downloaded JPEG",
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "metrics": {
+      "hudBottom": 166.359375,
+      "frameTop": 176.359375,
+      "frameBottom": 699.359375,
+      "viewport": 900,
+      "overflow": false
+    }
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "hudBottom": 166.359375,
+      "frameTop": 176.359375,
+      "frameBottom": 643.359375,
+      "viewport": 844,
+      "overflow": false
+    }
+  },
+  {
+    "viewport": {
+      "width": 360,
+      "height": 640
+    },
+    "metrics": {
+      "hudBottom": 166.5,
+      "frameTop": 176.5,
+      "frameBottom": 472.5,
+      "viewport": 640,
+      "overflow": false
+    }
+  },
+  "HUD separated: step 1 at 1440×900",
+  "HUD separated: step 1 at 390×844",
+  "HUD separated: step 1 at 360×640",
+  "HUD separated: step 2 at 1440×900",
+  "HUD separated: step 2 at 390×844",
+  "HUD separated: step 2 at 360×640",
+  "HUD separated: step 3 at 1440×900",
+  "HUD separated: step 3 at 390×844",
+  "HUD separated: step 3 at 360×640",
+  "hitam-songket/strip: 760×2240, preview = downloaded JPEG",
+  "gading-bunga-raya/strip: 760×2240, preview = downloaded JPEG",
+  "marun-floral/strip: 760×2240, preview = downloaded JPEG",
+  "HUD separated: Retake 2 at 1440×900",
+  "HUD separated: Retake 2 at 390×844",
+  "HUD separated: Retake 2 at 360×640",
+  "portrait: 4 studio/JPEG crop landmarks match, max channel differences 1,3,1,0",
+  "group: 4 studio/JPEG crop landmarks match, max channel differences 1,1,2,1",
+  "strip: 4 studio/JPEG crop landmarks match, max channel differences 1,2,2,1",
+  "Offline gallery export: hitam-songket/portrait-4-5",
+  "Offline gallery export: gading-bunga-raya/portrait-4-5",
+  "Offline gallery export: marun-floral/portrait-4-5",
+  "Offline gallery export: hitam-songket/landscape-3-2",
+  "Offline gallery export: gading-bunga-raya/landscape-3-2",
+  "Offline gallery export: marun-floral/landscape-3-2",
+  "Offline gallery export: hitam-songket/strip",
+  "Offline gallery export: gading-bunga-raya/strip",
+  "Offline gallery export: marun-floral/strip"
+]

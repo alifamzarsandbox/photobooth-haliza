@@ -80,24 +80,6 @@ def leaf(x, y, scale, angle, stroke):
     return f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">{outline}{vein}</g>'
 
 
-def ivory_group_botanical(stroke):
-    # The main stem grows upward from the bottom-right rule and links both blooms.
-    stems = path("M1754 1166 C1746 1149 1742 1138 1732 1126 C1713 1103 1693 1087 1672 1083 "
-                 "M1732 1126 C1695 1149 1651 1154 1615 1134 "
-                 "M1743 1142 C1754 1130 1759 1110 1747 1091", stroke, 2.2)
-    leaves = ''.join(leaf(x, y, scale, angle, stroke) for x,y,scale,angle in [
-        (1747, 1091, .76, -21), (1710, 1103, .94, 20), (1721, 1114, .78, -84),
-        (1695, 1143, .91, -55), (1660, 1148, .78, -117), (1638, 1144, .76, -146),
-    ])
-    blooms = blossom(1672, 1083, .88, stroke) + blossom(1615, 1134, .39, stroke)
-    accent_stroke = "#bb9871"
-    accent = path("M35 85 C55 66 90 61 119 44", accent_stroke, 1.6)
-    accent += leaf(74, 65, .66, -10, accent_stroke)
-    accent += leaf(96, 56, .59, 106, accent_stroke)
-    accent += leaf(119, 44, .52, 62, accent_stroke)
-    return f'<g id="hibiscus-corner">{stems}{leaves}{blooms}</g><g id="opposite-sprig">{accent}</g>'
-
-
 def ivory_strip_botanical(stroke):
     # Leave space for the centered crest and the long recipient line on the narrow sheet.
     stems = path("M23 138 C34 112 44 88 66 73 Q85 58 113 53 "
@@ -145,10 +127,20 @@ def dedication(center_x, top, footer, group, ink, detail, accent):
     label_y, label_size, label_tracking = footer["label"]
     title_size, *title_baselines = footer["title"]
     titles = ("Selaut Kasih, Selangit Kenangan",) if group else ("Selaut Kasih,", "Selangit Kenangan")
-    rule_y, rule_half, weight, diamond_x, diamond_y = footer["divider"]
-    rule_y += top
     name_y, name_size = footer["recipient"]
     date_y, date_size, date_tracking = footer["date"]
+    if group:
+        # Restore the original shared name/date row, retaining the smaller type sizes.
+        divider_x, gap, rule_top, rule_height, rule_weight = footer["details"]
+        return [
+            lettering(center_x, top+label_y, "MAJLIS PERSARAAN", "Palatino Linotype", label_size, detail, label_tracking),
+            lettering(center_x, top+title_baselines[0], titles[0], "Monotype Corsiva", title_size, ink),
+            lettering(divider_x-gap, top+name_y, "Pn. Haliza binti Kamaruzaman", "Palatino Linotype", name_size, ink, anchor="end"),
+            path(f"M{divider_x},{top+rule_top} v{rule_height}", accent, rule_weight),
+            lettering(divider_x+gap, top+date_y, "4 DISEMBER 2026", "Palatino Linotype", date_size, detail, date_tracking, anchor="start"),
+        ]
+    rule_y, rule_half, weight, diamond_x, diamond_y = footer["divider"]
+    rule_y += top
     c, y = center_x, rule_y
     clearance = diamond_x + 7
     lines = path(f"M{c-rule_half},{y} H{c-clearance} M{c+clearance},{y} H{c+rule_half}", accent, weight)
@@ -196,8 +188,6 @@ def frame_svg(theme, layout):
             parts.append(f'<g transform="translate({edge} {top}) rotate(90)">{band}</g>')
         for x in (W*.055,W*.815):
             parts.append(woven_border(x,top*.53,W*.13,19*u,border))
-    elif theme == "gading-bunga-raya" and group:
-        parts.append(ivory_group_botanical(border))
     elif theme == "gading-bunga-raya" and strip:
         parts.append(ivory_strip_botanical(border))
     elif theme == "gading-bunga-raya":
@@ -208,10 +198,14 @@ def frame_svg(theme, layout):
     if theme in ("hitam-songket", "marun-floral"):
         # Keep the invitation's rose linework quiet against the burgundy silk.
         tint = "#a37380" if theme == "marun-floral" else None
-        size = top * .88
+        size = min(W*.33, top*1.13) if group else top*.88
         parts.append(picture("ornaments/rose-tl.webp", 0, 0, size, size, tint))
-        size = min(W*.30, foot*.70)
+        size = min(W*.34, foot*.80) if group else min(W*.30, foot*.70)
         parts.append(picture("ornaments/rose-br.webp", W-size, H-size, size, size, tint))
+    if theme == "marun-floral" and group:
+        for i in range(3):
+            dx = i*9*u
+            parts.append(path(f'M{inset},{H-foot*.30+dx} Q{W*.10},{H-foot*.09+dx} {W*.25},{H-inset-dx}',border,1.6*u))
 
     parts.extend(school_signature(c, profile["header"], group, detail, border))
     for x,y,w,h,r in slots:

@@ -1,5 +1,7 @@
 # Patch Photobooth Haliza — 3 Disember 2026
 
+Susulan pilihan pengguna: [layout Group dikembalikan ke susunan lama dengan saiz fon kecil dikekalkan](GROUP_LAYOUT_2026-12-03.md). Bukti di bawah merekod patch asal sebelum pilihan susulan itu.
+
 Sasaran ialah repositori `photobooth-haliza` dan [laman majlis](https://alifamzarsandbox.github.io/photobooth-haliza/). Projek `photobooth-persaraan` yang membuka chat ini ialah salinan annual dinner; tiada patch digunakan pada projek itu. Arahan pengguna “baiki dan apply pada web. GO!” membenarkan penerbitan selepas pengesahan.
 
 ## Padanan versi asal

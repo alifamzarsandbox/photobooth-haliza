@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
 const before = process.argv.includes('--before');
-const out = path.resolve('docs/patch-evidence', before ? 'before' : 'after');
+const outputIndex = process.argv.indexOf('--output');
+const out = outputIndex >= 0
+  ? path.resolve(process.argv[outputIndex + 1])
+  : path.resolve('docs/patch-evidence', before ? 'before' : 'after');
 fs.mkdirSync(out, { recursive: true });
 const root = path.resolve('dist');
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
